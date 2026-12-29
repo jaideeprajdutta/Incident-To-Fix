@@ -160,7 +160,7 @@ npm run preview    # serve the production build
 npm run verify     # deterministic reconciliation checks on the engine
 ```
 
-Tech stack: React 19, TypeScript 5.7, Vite 6, Tailwind CSS v4 (`@tailwindcss/vite`), `lucide-react`, locally bundled Inter and JetBrains Mono variable fonts (`@fontsource-variable/*`), and the browser-native Web Crypto API for SHA-256. No runtime dependencies are fetched from a CDN.
+Tech stack: React 19, TypeScript 5.7, Vite 6, Tailwind CSS v4 (`@tailwindcss/vite`), `lucide-react`, locally bundled Montserrat, DM Sans and JetBrains Mono variable fonts (`@fontsource/*` / `@fontsource-variable/*`), and the browser-native Web Crypto API for SHA-256. No runtime dependencies are fetched from a CDN.
 
 ---
 

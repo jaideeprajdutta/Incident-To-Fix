@@ -157,23 +157,23 @@ export default function EvidenceLedger({
       : [];
 
   return (
-    <div className="animate-fade-up space-y-6">
+    <div className="animate-fade-up space-y-7 sm:space-y-9">
       <SectionHeading
         eyebrow="Tab 03 · Tamper-Proof Evidence Ledger"
         title="Evidence sealed with a real SHA-256 hash chain."
         description="Ten forensic artifacts from Jira, Git, ServiceNow, PAS, Jenkins, Kubernetes, CloudTrail and SIEM are sealed in your browser with Web Crypto SHA-256. Each digest folds in the previous hash — alter one byte in memory and every downstream record breaks immediately."
         right={
-          <div className="flex flex-col items-start gap-1.5 sm:items-end">
+          <div className="flex flex-col items-start gap-2 sm:items-end">
             <button
               type="button"
               onClick={handleDownload}
               disabled={!ready || !verification}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn-dark"
             >
               <Download className="h-4 w-4" />
               Download Audit Pack (.json)
             </button>
-            <span className="text-[11px] text-slate-400" aria-live="polite">
+            <span className="max-w-[300px] text-[11px] leading-4 text-ink-soft sm:text-right" aria-live="polite">
               {downloadedAt
                 ? 'Audit pack saved — replay, human decisions and SHA-256 chain.'
                 : 'Includes 100-policy replay, decisions and the live hash chain.'}
@@ -184,53 +184,39 @@ export default function EvidenceLedger({
 
       {/* Verification banner */}
       <div
-        className={cx(
-          'relative overflow-hidden rounded-2xl px-6 py-6 text-white shadow-lg sm:px-7 sm:py-7',
-          status === 'sealing'
-            ? 'bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 shadow-slate-900/15'
-            : intact
-              ? 'bg-gradient-to-br from-emerald-600 via-emerald-600 to-teal-700 shadow-emerald-900/15'
-              : 'bg-gradient-to-br from-red-600 via-red-600 to-rose-700 shadow-red-900/15',
-        )}
+        data-tone={status === 'sealing' ? 'neutral' : intact ? 'good' : 'bad'}
+        className="harness-panel surface-dark px-6 py-7 sm:px-8 sm:py-8"
         role="status"
         aria-live="assertive"
       >
-        <div
-          className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full border-[28px] border-white/10"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-28 right-28 h-56 w-56 rounded-full border-[20px] border-white/[0.06]"
-          aria-hidden="true"
-        />
-        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-start gap-4">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-start gap-4 sm:gap-5">
             <div
               className={cx(
-                'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-inset ring-white/25',
+                'flex h-12 w-12 shrink-0 items-center justify-center rounded-panel border border-white/10 bg-white/[0.06] text-white',
                 status !== 'sealing' && !intact && 'animate-pulse-ring',
               )}
             >
               {status === 'sealing' ? (
                 <Loader2 className="h-6 w-6 animate-spin" />
               ) : intact ? (
-                <ShieldCheck className="h-7 w-7" strokeWidth={2} />
+                <ShieldCheck className="h-7 w-7" strokeWidth={1.8} />
               ) : (
-                <ShieldAlert className="h-7 w-7" strokeWidth={2} />
+                <ShieldAlert className="h-7 w-7" strokeWidth={1.8} />
               )}
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/70">
+              <p className="text-[11px] font-medium uppercase leading-4 text-white/55">
                 Evidence chain verification
               </p>
-              <h2 className="mt-1.5 text-[24px] font-bold leading-tight tracking-[-0.025em] sm:text-[30px]">
+              <h2 className="mt-3 max-w-3xl font-display text-[26px] font-normal leading-[1.25] tracking-[-0.02em] text-white sm:text-[32px] lg:text-[36px] lg:leading-[1.4]">
                 {status === 'sealing'
                   ? 'SEALING EVIDENCE CHAIN — Computing SHA-256 digests…'
                   : intact
                     ? 'LEDGER INTACT — All 10 records verified'
                     : `INTEGRITY BROKEN — Alteration detected at ${verification?.firstBrokenId ?? TAMPER_TARGET.recordId}`}
               </h2>
-              <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-white/85">
+              <p className="mt-3.5 max-w-2xl text-caption leading-[21px] text-white/70">
                 {status === 'sealing'
                   ? 'crypto.subtle.digest("SHA-256", …) is sealing ten records into a genesis-anchored hash chain in your browser.'
                   : intact
@@ -244,7 +230,7 @@ export default function EvidenceLedger({
               type="button"
               onClick={handleRestore}
               disabled={working}
-              className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-red-700 shadow-sm transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-red-600 disabled:cursor-wait disabled:opacity-60 lg:self-center"
+              className="btn-white-pill shrink-0 self-start lg:self-center"
             >
               {working ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
               Restore Original Evidence
@@ -254,15 +240,15 @@ export default function EvidenceLedger({
       </div>
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div className="flex items-start gap-2.5 rounded-panel border border-bad-border bg-bad-tint px-4 py-3.5 text-caption leading-[21px] text-bad">
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Summary strip */}
-      <Card>
-        <div className="grid grid-cols-1 divide-y divide-slate-100 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      <Card className="overflow-hidden">
+        <div className="grid grid-cols-1 gap-px bg-hairline sm:grid-cols-2 lg:grid-cols-4">
           <SummaryCell
             label="Hash algorithm"
             value={<span className="font-mono">SHA-256</span>}
@@ -276,7 +262,7 @@ export default function EvidenceLedger({
           <SummaryCell
             label="Records verified"
             value={
-              <span className={intact ? 'text-emerald-700' : 'text-red-600'}>
+              <span className={intact ? 'text-good' : 'text-bad'}>
                 {verification ? `${formatNumber(verification.verifiedCount)} / ${formatNumber(verification.total)}` : '—'}
               </span>
             }
@@ -287,7 +273,7 @@ export default function EvidenceLedger({
             value={
               verification ? (
                 <span
-                  className={cx('font-mono text-[14px]', intact ? 'text-slate-900' : 'text-red-600')}
+                  className={cx('font-mono text-[14px] leading-none', intact ? 'text-ink-strong' : 'text-bad')}
                   title={verification.recomputedHeadHash}
                 >
                   {formatCompactHash(verification.recomputedHeadHash, 10, 8)}
@@ -311,15 +297,15 @@ export default function EvidenceLedger({
       {focusIncident !== null && (
         <div
           className={cx(
-            'flex flex-col gap-2 rounded-xl border px-4 py-3 text-xs leading-relaxed sm:flex-row sm:items-center sm:justify-between',
+            'flex flex-col gap-3 rounded-panel border px-4 py-3.5 text-micro leading-[18px] sm:flex-row sm:items-center sm:justify-between',
             focusIncident === 'INC-A'
-              ? 'border-amber-200 bg-amber-50 text-amber-900'
-              : 'border-red-200 bg-red-50 text-red-800',
+              ? 'border-warn-border bg-warn-tint text-warn'
+              : 'border-bad-border bg-bad-tint text-bad',
           )}
         >
           <span>
-            <span className="font-semibold">Highlighting {focusIncident} evidence</span> —{' '}
-            <span className="font-mono font-semibold">
+            <span className="font-medium">Highlighting {focusIncident} evidence</span> —{' '}
+            <span className="font-mono font-medium">
               {focusEvidenceIds[0]} – {focusEvidenceIds[focusEvidenceIds.length - 1]}
             </span>
             . All 10 records remain in one continuous hash chain.
@@ -327,7 +313,7 @@ export default function EvidenceLedger({
           <button
             type="button"
             onClick={onClearFocus}
-            className="shrink-0 self-start rounded-lg border border-current/20 bg-white/60 px-2.5 py-1 text-xs font-semibold transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 sm:self-auto"
+            className="shrink-0 self-start rounded-pill border border-current/20 bg-white/70 px-3.5 py-1.5 text-micro font-medium transition-colors hover:bg-white sm:self-auto"
           >
             Show all records
           </button>
@@ -335,27 +321,27 @@ export default function EvidenceLedger({
       )}
 
       {/* Evidence list header */}
-      <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+          <p className="text-[11px] font-medium uppercase leading-4 text-ink-soft">
             Sealed evidence records
           </p>
-          <h3 className="mt-1 text-lg font-semibold tracking-[-0.015em] text-slate-900">
+          <h3 className="mt-1.5 font-display text-download-title font-normal text-ink-strong">
             EV-001 → EV-010 · hash-chained in browser memory
           </h3>
         </div>
-        <code className="w-fit rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono text-[11px] text-slate-600 shadow-sm">
+        <code className="w-fit rounded-pill border border-hairline bg-white px-3.5 py-2 font-mono text-[11px] leading-4 text-ink-muted">
           digest_i = SHA-256(prevHash_i + "\n" + canonicalJSON(record_i))
         </code>
       </div>
 
       {!ready || !verification || !sealed ? (
-        <Card className="flex items-center gap-3 p-6 text-sm text-slate-500">
-          <Loader2 className="h-4 w-4 animate-spin text-slate-400" />
+        <Card className="flex items-center gap-3 p-6 text-caption text-ink-muted">
+          <Loader2 className="h-4 w-4 animate-spin text-ink-soft" />
           Sealing 10 evidence records with SHA-256…
         </Card>
       ) : (
-        <div className="space-y-3.5">
+        <div className="space-y-4">
           {live.map((record, index) => {
             const sealedRecord = sealed[index];
             const verify = verifyById.get(record.id);
@@ -383,24 +369,25 @@ export default function EvidenceLedger({
       )}
 
       {/* Footnote */}
-      <Card className="bg-slate-50/60 p-5 sm:p-6">
-        <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500">
+      <Card className="p-5 sm:p-7">
+        <div className="flex items-start gap-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-hairline bg-canvas text-ink-muted">
             <Link2 className="h-[18px] w-[18px]" />
           </span>
-          <div className="text-xs leading-relaxed text-slate-500">
-            <p className="font-semibold text-slate-700">How this ledger is verified</p>
-            <p className="mt-1">
-              On load, each record is sealed once with <span className="font-mono text-slate-700">SHA-256</span>{' '}
-              over <span className="font-mono text-slate-700">prevHash + "\n" + canonicalJSON(record)</span>,
+          <div className="min-w-0 text-micro leading-[18px] text-ink-muted">
+            <p className="text-caption font-medium leading-[21px] text-ink-strong">How this ledger is verified</p>
+            <p className="mt-2">
+              On load, each record is sealed once with{' '}
+              <span className="font-mono text-ink-strong">SHA-256</span> over{' '}
+              <span className="font-mono text-ink-strong">prevHash + "\n" + canonicalJSON(record)</span>,
               starting from a 64-zero genesis digest. Verification recomputes every digest from the live
               in-memory content and checks every previous-hash link. The tamper simulation edits EV-002
-              in memory only (<span className="font-mono text-slate-700">1.15 → 1.16</span>, one byte); nothing
+              in memory only (<span className="font-mono text-ink-strong">1.15 → 1.16</span>, one byte); nothing
               is written to disk or sent anywhere. Sealed source artifacts are captured verbatim in USD — the
               currency toggle only changes display formatting in the replay views.
             </p>
-            <p className="mt-3 flex items-start gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium leading-relaxed text-slate-700">
-              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+            <p className="mt-4 flex items-start gap-2.5 rounded-card border border-hairline bg-canvas/70 px-3.5 py-3 text-micro font-medium leading-[18px] text-ink">
+              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warn" aria-hidden="true" />
               <span>{SECURITY_DISCLAIMER}</span>
             </p>
           </div>
@@ -422,12 +409,12 @@ function SummaryCell({
   sub: string;
 }) {
   return (
-    <div className="px-5 py-4 sm:px-6">
-      <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">{label}</p>
-      <p className="mt-1.5 text-[22px] font-semibold leading-none tracking-[-0.02em] text-slate-900">
+    <div className="bg-surface px-5 py-5 sm:px-6">
+      <p className="text-[10.5px] font-medium uppercase leading-4 text-ink-soft">{label}</p>
+      <p className="mt-2.5 font-display text-[24px] font-normal leading-none tracking-[-0.01em] text-ink-strong">
         {value}
       </p>
-      <p className="mt-2 text-[11px] leading-relaxed text-slate-500">{sub}</p>
+      <p className="mt-3 text-[11px] leading-[17px] text-ink-soft">{sub}</p>
     </div>
   );
 }
@@ -461,16 +448,16 @@ function EvidenceCard({
   const incidentTone = record.incident === 'INC-A' ? 'amber' : 'red';
   const focusRing =
     focusIncident === 'INC-A'
-      ? 'border-amber-300 ring-2 ring-amber-200/70'
-      : 'border-red-300 ring-2 ring-red-200/70';
+      ? 'border-warn-border ring-2 ring-warn-border/70'
+      : 'border-bad-border ring-2 ring-bad-border/70';
 
   const cardTone = tamperedRecord
-    ? 'border-red-300 ring-2 ring-red-300/70'
+    ? 'border-bad ring-2 ring-bad/25'
     : !valid
-      ? 'border-red-200'
+      ? 'border-bad-border'
       : highlighted
         ? focusRing
-        : 'border-slate-200/90';
+        : 'border-hairline';
 
   const detailNode: ReactNode = tamperedRecord
     ? (() => {
@@ -479,7 +466,7 @@ function EvidenceCard({
         return (
           <>
             {record.detail.slice(0, idx)}
-            <mark className="rounded bg-red-100 px-1 font-mono font-semibold text-red-700">
+            <mark className="rounded-[4px] bg-bad-tint px-1 font-mono font-medium text-bad">
               {TAMPER_TARGET.to}
             </mark>
             {record.detail.slice(idx + TAMPER_TARGET.to.length)}
@@ -492,75 +479,73 @@ function EvidenceCard({
     <article
       id={`evidence-${record.id}`}
       className={cx(
-        'rounded-2xl border bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-26px_rgba(15,23,42,0.25)] transition-all sm:p-6',
+        'rounded-panel border bg-surface p-5 transition-all sm:p-6',
         cardTone,
-        dimmed && 'opacity-55 hover:opacity-100',
+        dimmed && 'opacity-50 hover:opacity-100',
       )}
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div className="flex min-w-0 items-start gap-3.5">
+        <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
           <div
             className={cx(
-              'flex h-10 shrink-0 items-center justify-center rounded-xl border px-3 font-mono text-xs font-bold tracking-tight',
+              'flex h-10 shrink-0 items-center justify-center rounded-card border px-3 font-mono text-micro font-medium leading-none',
               valid
-                ? 'border-slate-200 bg-slate-100 text-slate-700'
-                : 'border-red-500 bg-red-600 text-white',
+                ? 'border-hairline bg-canvas text-ink-strong'
+                : 'border-bad bg-bad text-white',
             )}
           >
             {record.id}
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-              <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+              <span className="inline-flex items-center rounded-pill border border-hairline bg-canvas px-2.5 py-1 text-[11px] font-medium leading-4 text-ink-strong">
                 {record.source}
               </span>
-              <span className="text-xs font-medium text-slate-500">{record.type}</span>
+              <span className="text-micro leading-[18px] text-ink-soft">{record.type}</span>
               <Badge tone={incidentTone} dot>
                 {record.incident}
               </Badge>
             </div>
-            <h3 className="mt-1.5 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-slate-900">
-              {record.title}
-            </h3>
-            <p className="mt-1 text-[13px] leading-relaxed text-slate-600">{detailNode}</p>
+            <h3 className="mt-2 text-body-strong font-medium text-ink-strong">{record.title}</h3>
+            <p className="mt-1.5 text-caption leading-[21px] text-ink-muted">{detailNode}</p>
 
             {tamperedRecord && (
-              <div className="mt-2.5 inline-flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 font-mono text-[11.5px] text-red-800">
+              <div className="mt-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-card border border-bad-border bg-bad-tint px-3 py-2 font-mono text-[11.5px] leading-[18px] text-bad">
                 <PencilLine className="h-3.5 w-3.5 shrink-0" />
-                <span className="font-sans font-semibold">In-memory edit:</span>
+                <span className="font-sans font-medium">In-memory edit:</span>
                 <span>tier4Factor</span>
-                <span className="rounded bg-white/80 px-1.5 py-0.5 text-slate-500 line-through decoration-red-400">
+                <span className="rounded-[4px] bg-white/80 px-1.5 py-0.5 text-ink-soft line-through decoration-bad/60">
                   {TAMPER_TARGET.from}
                 </span>
                 <span aria-hidden="true">→</span>
-                <span className="rounded bg-red-600 px-1.5 py-0.5 font-bold text-white">
+                <span className="rounded-[4px] bg-bad px-1.5 py-0.5 font-medium text-white">
                   {TAMPER_TARGET.to}
                 </span>
-                <span className="font-sans text-[11px] text-red-700">
+                <span className="font-sans text-[11px] text-bad">
                   1 byte changed (5 → 6) · never persisted
                 </span>
               </div>
             )}
 
-            <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] leading-relaxed text-slate-500">
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[11.5px] leading-[18px] text-ink-soft">
               <span>
-                <span className="text-slate-400">Source:</span> {record.sourceDetail}
+                <span className="text-ink-soft">Source:</span> {record.sourceDetail}
               </span>
               <span>
-                <span className="text-slate-400">Actor:</span>{' '}
-                <span className="font-mono text-slate-600">{record.actor}</span>
+                <span className="text-ink-soft">Actor:</span>{' '}
+                <span className="font-mono text-ink-muted">{record.actor}</span>
               </span>
               <span>
-                <span className="text-slate-400">Captured:</span>{' '}
-                <span className="font-mono text-slate-600">{formatIsoDateTime(record.timestamp)}</span>
+                <span className="text-ink-soft">Captured:</span>{' '}
+                <span className="font-mono text-ink-muted">{formatIsoDateTime(record.timestamp)}</span>
               </span>
               <span>
-                <span className="text-slate-400">Ref:</span>{' '}
-                <span className="font-mono text-slate-600">{record.ref}</span>
+                <span className="text-ink-soft">Ref:</span>{' '}
+                <span className="font-mono text-ink-muted">{record.ref}</span>
               </span>
               <span>
-                <span className="text-slate-400">Change:</span>{' '}
-                <span className="font-mono text-slate-600">{record.changeId}</span>
+                <span className="text-ink-soft">Change:</span>{' '}
+                <span className="font-mono text-ink-muted">{record.changeId}</span>
               </span>
             </div>
           </div>
@@ -586,7 +571,7 @@ function EvidenceCard({
               type="button"
               onClick={onTamper}
               disabled={working}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:border-amber-400 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-pill border border-warn-border bg-warn-tint px-3.5 py-1.5 text-micro font-medium text-warn transition-colors hover:border-warn hover:bg-[#f7ead6] disabled:cursor-wait disabled:opacity-60"
             >
               <PencilLine className="h-3.5 w-3.5" />
               Simulate 1-Byte Tamper
@@ -598,7 +583,7 @@ function EvidenceCard({
               type="button"
               onClick={onRestore}
               disabled={working}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:border-red-400 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-pill border border-bad-border bg-white px-3.5 py-1.5 text-micro font-medium text-bad transition-colors hover:border-bad hover:bg-bad-tint disabled:cursor-wait disabled:opacity-60"
             >
               {working ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
               Restore Original Evidence
@@ -608,27 +593,22 @@ function EvidenceCard({
       </div>
 
       {/* Hash strip */}
-      <div
-        className={cx(
-          'mt-4 rounded-xl border px-4 py-3',
-          valid ? 'border-slate-200 bg-slate-50/80' : 'border-red-200 bg-red-50/50',
-        )}
-      >
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] lg:gap-6">
+      <div className={cx('code-block mt-5', !valid && '!border-bad-dark/25')}>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] lg:gap-7">
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-              Previous hash <span className="font-normal normal-case tracking-normal">(sealed prev-link)</span>
+            <p className="font-sans text-[10.5px] font-medium uppercase leading-4 text-white/50">
+              Previous hash <span className="font-normal normal-case text-white/40">(sealed prev-link)</span>
             </p>
             <p
-              className="mt-1 break-all font-mono text-[11px] leading-relaxed text-slate-500"
+              className="mt-2 break-all font-mono text-[11px] leading-[18px] text-white/65"
               title={sealed.prevHash}
             >
               {sealed.prevHash === GENESIS_HASH
                 ? '00000000…00000000 (genesis)'
                 : formatCompactHash(sealed.prevHash, 16, 12)}
             </p>
-            <p className="mt-1.5 flex items-center gap-1 text-[11px] text-slate-400">
-              <Link2 className="h-3 w-3" />
+            <p className="mt-2 flex items-center gap-1.5 font-sans text-[11px] leading-4 text-white/45">
+              <Link2 className="h-3 w-3 shrink-0" />
               {sealed.prevHash === GENESIS_HASH
                 ? 'Anchored to the genesis digest'
                 : `Points to sealed digest of ${EVIDENCE_RECORDS[EVIDENCE_RECORDS.findIndex((r) => r.id === record.id) - 1]?.id ?? 'previous record'}`}
@@ -637,16 +617,16 @@ function EvidenceCard({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-                Record digest <span className="font-normal normal-case tracking-normal">(sealed at collection)</span>
+              <p className="font-sans text-[10.5px] font-medium uppercase leading-4 text-white/50">
+                Record digest <span className="font-normal normal-case text-white/40">(sealed at collection)</span>
               </p>
               {valid ? (
-                <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-emerald-700">
+                <span className="code-good inline-flex items-center gap-1 font-sans text-[11px] font-medium leading-4">
                   <CheckCircle2 className="h-3 w-3" />
                   Recomputed digest matches
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-red-600">
+                <span className="code-bad inline-flex items-center gap-1 font-sans text-[11px] font-medium leading-4">
                   <TriangleAlert className="h-3 w-3" />
                   Recomputed digest does not match
                 </span>
@@ -654,10 +634,10 @@ function EvidenceCard({
             </div>
             <p
               className={cx(
-                'mt-1 select-all break-all font-mono text-[11px] leading-relaxed',
+                'mt-2 select-all break-all font-mono text-[11px] leading-[18px]',
                 valid
-                  ? 'font-semibold text-slate-800'
-                  : 'text-slate-400 line-through decoration-red-300 decoration-1',
+                  ? 'font-medium text-white/90'
+                  : 'text-white/45 line-through decoration-bad-dark/60',
               )}
               title={sealed.recordedHash}
             >
@@ -665,18 +645,18 @@ function EvidenceCard({
             </p>
 
             {!valid && verify.recomputedHash !== '' && (
-              <div className="mt-2 rounded-lg border border-red-200 bg-white px-3 py-2">
+              <div className="mt-3 rounded-[8px] border border-bad-dark/25 bg-bad/15 px-3.5 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-red-500">
+                  <p className="font-sans text-[10.5px] font-medium uppercase leading-4 text-bad-dark">
                     Recomputed now
                   </p>
-                  <span className="text-[10.5px] font-medium text-red-600">
+                  <span className="font-sans text-[11px] font-medium leading-4 text-bad-dark">
                     {!verify.linkIntact
                       ? 'Prev-link broken — chain no longer connects'
                       : 'Content changed — digest mismatch'}
                   </span>
                 </div>
-                <p className="mt-1 select-all break-all font-mono text-[11px] font-semibold leading-relaxed text-red-700">
+                <p className="mt-2 select-all break-all font-mono text-[11px] font-medium leading-[18px] text-bad-dark">
                   {verify.recomputedHash}
                 </p>
               </div>
@@ -687,4 +667,3 @@ function EvidenceCard({
     </article>
   );
 }
-

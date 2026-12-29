@@ -7,21 +7,21 @@ export function cx(...values: Array<string | false | null | undefined>): string 
 }
 
 export const badgeTones: Record<Tone, string> = {
-  slate: 'border-slate-200 bg-slate-100 text-slate-700',
-  emerald: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  amber: 'border-amber-200 bg-amber-50 text-amber-800',
-  red: 'border-red-200 bg-red-50 text-red-700',
-  sky: 'border-sky-200 bg-sky-50 text-sky-700',
-  violet: 'border-violet-200 bg-violet-50 text-violet-700',
+  slate: 'border-pill-border/70 bg-pill-fill/70 text-ink-muted',
+  emerald: 'border-good-border bg-good-tint text-good',
+  amber: 'border-warn-border bg-warn-tint text-warn',
+  red: 'border-bad-border bg-bad-tint text-bad',
+  sky: 'border-primary-tint bg-glass text-headline-navy',
+  violet: 'border-[#d8cfec] bg-[#f2eef9] text-[#5a4791]',
 };
 
 export const dotTones: Record<Tone, string> = {
-  slate: 'bg-slate-400',
-  emerald: 'bg-emerald-500',
-  amber: 'bg-amber-500',
-  red: 'bg-red-500',
-  sky: 'bg-sky-500',
-  violet: 'bg-violet-500',
+  slate: 'bg-ink-soft',
+  emerald: 'bg-good',
+  amber: 'bg-warn',
+  red: 'bg-bad',
+  sky: 'bg-primary',
+  violet: 'bg-[#7059a8]',
 };
 
 export function Badge({
@@ -41,7 +41,7 @@ export function Badge({
     <span
       title={title}
       className={cx(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.01em]',
+        'inline-flex min-h-[24px] items-center gap-1.5 whitespace-nowrap rounded-pill border px-2.5 py-0.5 text-micro font-medium',
         badgeTones[tone],
         className,
       )}
@@ -55,10 +55,7 @@ export function Badge({
 export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cx(
-        'rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-24px_rgba(15,23,42,0.28)]',
-        className,
-      )}
+      className={cx('rounded-panel border border-hairline bg-surface', className)}
       {...rest}
     >
       {children}
@@ -68,7 +65,7 @@ export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivEle
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p className={cx('text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400', className)}>
+    <p className={cx('text-[11px] font-medium uppercase leading-4 tracking-normal text-ink-soft', className)}>
       {children}
     </p>
   );
@@ -86,11 +83,17 @@ export function SectionHeading({
   right?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="max-w-3xl">
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h2 className="mt-1.5 text-2xl font-semibold tracking-[-0.025em] text-slate-900">{title}</h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{description}</p>
+    <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-8">
+      <div className="max-w-[780px]">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="eyebrow-chip">{eyebrow}</p>
+        </div>
+        <h2 className="mt-4 font-display text-[28px] font-normal leading-[1.4] tracking-[-0.02em] text-ink-strong xs:text-[32px] xs:leading-[1.4] sm:text-heading-harness sm:leading-[54px] md:text-display-harness md:leading-[60px]">
+          {title}
+        </h2>
+        <p className="mt-3 max-w-[680px] text-announcement text-ink-muted sm:text-body">
+          {description}
+        </p>
       </div>
       {right && <div className="shrink-0">{right}</div>}
     </div>

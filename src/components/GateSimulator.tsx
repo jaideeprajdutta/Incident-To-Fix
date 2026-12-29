@@ -54,9 +54,9 @@ const DEFAULT_FACTOR = 1.15;
 type PresetId = (typeof GATE_PRESETS)[number]['id'];
 
 const PRESET_META: Record<PresetId, { icon: LucideIcon; idleIconClass: string }> = {
-  'inc-a': { icon: TriangleAlert, idleIconClass: 'bg-amber-50 text-amber-600' },
-  'inc-b': { icon: ShieldAlert, idleIconClass: 'bg-red-50 text-red-600' },
-  fix: { icon: ShieldCheck, idleIconClass: 'bg-emerald-50 text-emerald-600' },
+  'inc-a': { icon: TriangleAlert, idleIconClass: 'bg-warn-tint text-warn' },
+  'inc-b': { icon: ShieldAlert, idleIconClass: 'bg-bad-tint text-bad' },
+  fix: { icon: ShieldCheck, idleIconClass: 'bg-good-tint text-good' },
 };
 
 function clamp(value: number, min: number, max: number): number {
@@ -70,7 +70,7 @@ function snapFactor(value: number): number {
 function trackStyle(percent: number): CSSProperties {
   const p = clamp(percent, 0, 100);
   return {
-    background: `linear-gradient(to right, #0f172a 0%, #0f172a ${p}%, #e2e8f0 ${p}%, #e2e8f0 100%)`,
+    background: `linear-gradient(to right, #121c31 0%, #121c31 ${p}%, #e7e6e4 ${p}%, #e7e6e4 100%)`,
   };
 }
 
@@ -166,7 +166,7 @@ export default function GateSimulator({
   };
 
   return (
-    <div className="animate-fade-up space-y-6">
+    <div className="animate-fade-up space-y-7 sm:space-y-9">
       <SectionHeading
         eyebrow="Tab 01 · Pre-Deploy Gate & Impact Simulator"
         title="Stop a defective rate change before it ships."
@@ -181,44 +181,38 @@ export default function GateSimulator({
         }
       />
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
         {/* ------------------------------ Controls ------------------------------ */}
-        <Card className="lg:col-span-5">
-          <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-6 py-5">
+        <Card className="overflow-hidden lg:col-span-5">
+          <div className="flex items-start justify-between gap-3 border-b border-hairline px-5 py-5 sm:px-6 sm:py-6">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                Candidate change
-              </p>
-              <h3 className="mt-1 text-lg font-semibold tracking-[-0.015em] text-slate-900">
+              <p className="text-[11px] font-medium uppercase leading-4 text-ink-soft">Candidate change</p>
+              <h3 className="mt-1.5 font-display text-download-title font-normal text-ink-strong">
                 Configure the gate
               </h3>
-              <p className="mt-1 text-[13px] text-slate-500">
+              <p className="mt-1 text-small text-ink-muted">
                 Model one Tier-4 factor change before it reaches production.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={resetAll}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
+            <button type="button" onClick={resetAll} className="btn-ghost -mr-2 shrink-0">
+              <RotateCcw className="h-3.5 w-3.5 text-ink-soft" />
               Reset
             </button>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-hairline">
             {/* Portfolio size */}
-            <div className="space-y-3 px-6 py-5">
+            <div className="space-y-3.5 px-5 py-5 sm:px-6 sm:py-6">
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <label htmlFor="portfolio-size" className="text-sm font-semibold text-slate-800">
+                  <label htmlFor="portfolio-size" className="text-caption font-medium text-ink-strong">
                     Portfolio Size
                   </label>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-micro leading-[18px] text-ink-muted">
                     Linear scale from the 100-policy synthetic book
                   </p>
                 </div>
-                <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 transition-colors focus-within:border-slate-400 focus-within:bg-white">
+                <div className="flex items-center gap-1.5 rounded-card border border-hairline bg-canvas px-3 py-1.5 transition-colors focus-within:border-primary/60 focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(65,118,230,0.12)]">
                   <input
                     id="portfolio-size"
                     type="text"
@@ -229,10 +223,10 @@ export default function GateSimulator({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') e.currentTarget.blur();
                     }}
-                    className="w-[62px] bg-transparent text-right text-sm font-semibold tabular-nums text-slate-900 outline-none"
+                    className="w-[62px] bg-transparent text-right text-caption font-medium tabular-nums text-ink-strong outline-none"
                     aria-describedby="portfolio-size-help"
                   />
-                  <span className="text-xs text-slate-500">policies</span>
+                  <span className="text-micro text-ink-muted">policies</span>
                 </div>
               </div>
               <input
@@ -247,7 +241,7 @@ export default function GateSimulator({
                 aria-label="Portfolio size"
                 aria-valuetext={`${portfolioSize.toLocaleString('en-US')} policies`}
               />
-              <div className="flex justify-between text-[11px] font-medium tabular-nums text-slate-400">
+              <div className="flex justify-between text-[11px] font-medium tabular-nums leading-4 text-ink-soft">
                 <span>100</span>
                 <span>10k</span>
                 <span>20k</span>
@@ -261,15 +255,15 @@ export default function GateSimulator({
             </div>
 
             {/* Candidate Tier-4 factor */}
-            <div className="space-y-3 px-6 py-5">
+            <div className="space-y-3.5 px-5 py-5 sm:px-6 sm:py-6">
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <label htmlFor="t4-factor" className="text-sm font-semibold text-slate-800">
+                  <label htmlFor="t4-factor" className="text-caption font-medium text-ink-strong">
                     Candidate Tier-4 Factor
                   </label>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-micro leading-[18px] text-ink-muted">
                     Ratified spec pins Tier-4 at{' '}
-                    <span className="font-mono font-semibold text-slate-700">1.225</span> (RR-TERR-01)
+                    <span className="font-mono font-medium text-ink-strong">1.225</span> (RR-TERR-01)
                   </p>
                 </div>
                 <input
@@ -282,7 +276,7 @@ export default function GateSimulator({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') e.currentTarget.blur();
                   }}
-                  className="w-[78px] rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-right font-mono text-sm font-semibold tabular-nums text-slate-900 outline-none transition-colors focus:border-slate-400 focus:bg-white"
+                  className="field w-[86px] px-3 py-1.5 text-right font-mono text-caption font-medium tabular-nums"
                   aria-label="Candidate Tier-4 factor"
                 />
               </div>
@@ -299,28 +293,28 @@ export default function GateSimulator({
                 aria-valuetext={candidateFactor.toFixed(3)}
               />
               <div className="relative h-5">
-                <span className="absolute left-0 top-0 text-[11px] font-medium tabular-nums text-slate-400">
+                <span className="absolute left-0 top-0 text-[11px] font-medium tabular-nums leading-4 text-ink-soft">
                   0.900
                 </span>
                 <span
-                  className="absolute top-0 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap text-[11px] font-semibold tabular-nums text-emerald-700"
+                  className="absolute top-0 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap text-[11px] font-medium tabular-nums leading-4 text-good"
                   style={{ left: ratifiedMarkerLeft }}
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-good" aria-hidden="true" />
                   Ratified 1.225
                 </span>
-                <span className="absolute right-0 top-0 text-[11px] font-medium tabular-nums text-slate-400">
+                <span className="absolute right-0 top-0 text-[11px] font-medium tabular-nums leading-4 text-ink-soft">
                   1.350
                 </span>
               </div>
               <div
                 className={cx(
-                  'flex items-start gap-2 rounded-lg border px-3 py-2 text-xs leading-relaxed',
+                  'flex items-start gap-2 rounded-card border px-3.5 py-2.5 text-micro leading-[18px]',
                   matchesRatified
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                    ? 'border-good-border bg-good-tint text-good'
                     : ticketPresent
-                      ? 'border-amber-200 bg-amber-50 text-amber-900'
-                      : 'border-red-200 bg-red-50 text-red-800',
+                      ? 'border-warn-border bg-warn-tint text-warn'
+                      : 'border-bad-border bg-bad-tint text-bad',
                 )}
                 role="status"
               >
@@ -335,7 +329,7 @@ export default function GateSimulator({
                   ) : (
                     <>
                       Deviation vs ratified:{' '}
-                      <span className="font-mono font-semibold">{formatSigned(sim.factorDelta, 3)}</span> (
+                      <span className="font-mono font-medium">{formatSigned(sim.factorDelta, 3)}</span> (
                       {formatSignedPct(sim.factorDeltaPct)}) — factor sits{' '}
                       {sim.factorDelta < 0 ? 'below' : 'above'} the ratified 1.225.
                     </>
@@ -345,28 +339,28 @@ export default function GateSimulator({
             </div>
 
             {/* Approval ticket */}
-            <div className="px-6 py-5">
+            <div className="px-5 py-5 sm:px-6 sm:py-6">
               <div
                 className={cx(
-                  'rounded-xl border p-4 transition-colors',
-                  ticketPresent ? 'border-slate-200 bg-slate-50/70' : 'border-red-200 bg-red-50/50',
+                  'rounded-panel border p-4 transition-colors sm:p-5',
+                  ticketPresent ? 'border-hairline bg-canvas/70' : 'border-bad-border bg-bad-tint/60',
                 )}
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span id="ticket-label" className="text-sm font-semibold text-slate-800">
+                      <span id="ticket-label" className="text-caption font-medium text-ink-strong">
                         Approval Ticket Present
                       </span>
                       <Badge tone={ticketPresent ? 'emerald' : 'red'} dot>
                         {ticketPresent ? 'CAB-APPR-2403' : 'Missing ticket'}
                       </Badge>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                      <span className="font-medium text-slate-700">On</span> = CHG-2403 ticket present →{' '}
-                      <span className="font-semibold text-amber-700">Case A</span>.{' '}
-                      <span className="font-medium text-slate-700">Off</span> = missing ticket →{' '}
-                      <span className="font-semibold text-red-700">Case B</span>.
+                    <p className="mt-2 text-micro leading-[18px] text-ink-muted">
+                      <span className="font-medium text-ink-strong">On</span> = CHG-2403 ticket present →{' '}
+                      <span className="font-medium text-warn">Case A</span>.{' '}
+                      <span className="font-medium text-ink-strong">Off</span> = missing ticket →{' '}
+                      <span className="font-medium text-bad">Case B</span>.
                     </p>
                   </div>
                   <button
@@ -376,13 +370,13 @@ export default function GateSimulator({
                     aria-labelledby="ticket-label"
                     onClick={() => setTicketPresent((v) => !v)}
                     className={cx(
-                      'relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full px-[3px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2',
-                      ticketPresent ? 'bg-slate-900' : 'bg-red-500',
+                      'relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full px-[3px] transition-colors',
+                      ticketPresent ? 'bg-ink-strong' : 'bg-bad',
                     )}
                   >
                     <span
                       className={cx(
-                        'inline-block h-[18px] w-[18px] rounded-full bg-white shadow-sm transition-transform duration-200',
+                        'inline-block h-[18px] w-[18px] rounded-full bg-white shadow-l1 transition-transform duration-200',
                         ticketPresent ? 'translate-x-[20px]' : 'translate-x-0',
                       )}
                     />
@@ -390,10 +384,10 @@ export default function GateSimulator({
                 </div>
                 <div
                   className={cx(
-                    'mt-3 rounded-lg border px-3 py-2 text-xs font-medium leading-relaxed',
+                    'mt-3.5 rounded-card border px-3.5 py-2.5 text-micro font-medium leading-[18px]',
                     ticketPresent
-                      ? 'border-amber-200/80 bg-amber-50 text-amber-900'
-                      : 'border-red-200 bg-red-50 text-red-800',
+                      ? 'border-warn-border bg-warn-tint text-warn'
+                      : 'border-bad-border bg-bad-tint text-bad',
                   )}
                 >
                   {ticketPresent
@@ -404,11 +398,9 @@ export default function GateSimulator({
             </div>
 
             {/* Presets */}
-            <div className="space-y-3 px-6 py-5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                Quick presets
-              </p>
-              <div className="space-y-2">
+            <div className="space-y-3.5 px-5 py-5 sm:px-6 sm:py-6">
+              <p className="text-[11px] font-medium uppercase leading-4 text-ink-soft">Quick presets</p>
+              <div className="space-y-2.5">
                 {GATE_PRESETS.map((preset) => {
                   const meta = PRESET_META[preset.id];
                   const Icon = meta.icon;
@@ -420,28 +412,28 @@ export default function GateSimulator({
                       onClick={() => applyPreset(preset.id)}
                       aria-pressed={active}
                       className={cx(
-                        'group flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2',
+                        'group flex w-full items-center gap-3 rounded-panel border px-3.5 py-3 text-left transition-all',
                         active
-                          ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
-                          : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50',
+                          ? 'border-button-dark bg-button-dark text-white'
+                          : 'border-hairline bg-white text-ink-strong hover:border-pill-border hover:bg-canvas',
                       )}
                     >
                       <span
                         className={cx(
-                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
+                          'flex h-9 w-9 shrink-0 items-center justify-center rounded-card',
                           active ? 'bg-white/10 text-white' : meta.idleIconClass,
                         )}
                       >
                         <Icon className="h-4 w-4" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[13px] font-semibold leading-snug">
+                        <span className="block text-caption font-medium leading-[21px]">
                           {preset.label}
                         </span>
                         <span
                           className={cx(
-                            'mt-0.5 block text-[11px]',
-                            active ? 'text-white/65' : 'text-slate-500',
+                            'mt-0.5 block text-micro leading-[18px]',
+                            active ? 'text-white/60' : 'text-ink-muted',
                           )}
                         >
                           {preset.hint}
@@ -450,7 +442,7 @@ export default function GateSimulator({
                       <ArrowUpRight
                         className={cx(
                           'h-4 w-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5',
-                          active ? 'text-white/70' : 'text-slate-300',
+                          active ? 'text-white/70' : 'text-ink-soft',
                         )}
                       />
                     </button>
@@ -460,9 +452,9 @@ export default function GateSimulator({
             </div>
           </div>
 
-          <div className="rounded-b-2xl border-t border-slate-100 bg-slate-50/70 px-6 py-4">
-            <p className="text-[11.5px] leading-relaxed text-slate-500">
-              <span className="font-semibold text-slate-600">Impact model:</span> the gate re-prices the{' '}
+          <div className="border-t border-hairline bg-canvas/70 px-5 py-4 sm:px-6">
+            <p className="text-[11.5px] leading-[18px] text-ink-muted">
+              <span className="font-medium text-ink-strong">Impact model:</span> the gate re-prices the{' '}
               {sim.baseScale.cohortPolicies}-policy Tier-4 cohort from the 100-policy book at the candidate
               factor, then scales exposure and affected count linearly to Portfolio Size. Presets load the
               factor and ticket state; Portfolio Size keeps your selected scale.
@@ -471,15 +463,15 @@ export default function GateSimulator({
         </Card>
 
         {/* ------------------------------ Live output ------------------------------ */}
-        <div className="space-y-5 lg:col-span-7">
+        <div className="space-y-5 sm:space-y-6 lg:col-span-7">
           <VerdictBanner sim={sim} />
 
           {activePreset === 'inc-b' && (
             <p
               role="note"
-              className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium leading-relaxed text-amber-900"
+              className="flex items-start gap-2.5 rounded-panel border border-warn-border bg-warn-tint px-4 py-3.5 text-micro font-medium leading-[18px] text-warn"
             >
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
                 Illustrative Tier-4 stress test ({formatMoney(sim.baseScale.exposure, currency)}). Tab 2&apos;s
                 actual INC-B incident applies 0.95 to the policy adjustment factor (
@@ -497,12 +489,10 @@ export default function GateSimulator({
 
           {/* Gate checks */}
           <Card className="p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                  Gate checks
-                </p>
-                <h3 className="mt-1 text-base font-semibold tracking-[-0.01em] text-slate-900">
+                <p className="text-[11px] font-medium uppercase leading-4 text-ink-soft">Gate checks</p>
+                <h3 className="mt-1.5 font-display text-card-title font-normal text-ink-strong">
                   Deterministic controls evaluated before deploy
                 </h3>
               </div>
@@ -510,35 +500,35 @@ export default function GateSimulator({
                 {blocked ? 'Deployment blocked' : 'All checks passed'}
               </Badge>
             </div>
-            <ul className="mt-4 divide-y divide-slate-100">
+            <ul className="mt-4 divide-y divide-hairline border-t border-hairline">
               {sim.checks.map((check) => (
-                <li key={check.id} className="flex items-start gap-3 py-3 first:pt-1 last:pb-0">
+                <li key={check.id} className="flex items-start gap-3 py-3.5 last:pb-0">
                   {check.status === 'pass' && (
-                    <CheckCircle2 className="mt-0.5 h-[18px] w-[18px] shrink-0 text-emerald-600" />
+                    <CheckCircle2 className="mt-0.5 h-[18px] w-[18px] shrink-0 text-good" />
                   )}
                   {check.status === 'fail' && (
-                    <XCircle className="mt-0.5 h-[18px] w-[18px] shrink-0 text-red-600" />
+                    <XCircle className="mt-0.5 h-[18px] w-[18px] shrink-0 text-bad" />
                   )}
                   {check.status === 'na' && (
-                    <MinusCircle className="mt-0.5 h-[18px] w-[18px] shrink-0 text-slate-400" />
+                    <MinusCircle className="mt-0.5 h-[18px] w-[18px] shrink-0 text-ink-soft" />
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                      <p className="text-sm font-medium text-slate-800">{check.label}</p>
+                      <p className="text-caption font-medium text-ink-strong">{check.label}</p>
                       <span
                         className={cx(
-                          'text-[10px] font-bold uppercase tracking-[0.12em]',
+                          'text-[10.5px] font-medium uppercase leading-4',
                           check.status === 'pass'
-                            ? 'text-emerald-600'
+                            ? 'text-good'
                             : check.status === 'fail'
-                              ? 'text-red-600'
-                              : 'text-slate-400',
+                              ? 'text-bad'
+                              : 'text-ink-soft',
                         )}
                       >
                         {check.status === 'pass' ? 'Pass' : check.status === 'fail' ? 'Fail' : 'Not required'}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{check.detail}</p>
+                    <p className="mt-1 text-micro leading-[18px] text-ink-muted">{check.detail}</p>
                   </div>
                 </li>
               ))}
@@ -559,51 +549,37 @@ function VerdictBanner({ sim }: { sim: GateSimulation }) {
   const blocked = sim.verdict === 'BLOCKED';
   return (
     <div
-      className={cx(
-        'relative overflow-hidden rounded-2xl px-6 py-6 text-white shadow-lg sm:px-7 sm:py-7',
-        blocked
-          ? 'bg-gradient-to-br from-red-600 via-red-600 to-rose-700 shadow-red-900/15'
-          : 'bg-gradient-to-br from-emerald-600 via-emerald-600 to-teal-700 shadow-emerald-900/15',
-      )}
+      data-tone={blocked ? 'bad' : 'good'}
+      className="harness-panel surface-dark px-6 py-7 sm:px-8 sm:py-8"
       role="status"
       aria-live="polite"
     >
-      <div
-        className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full border-[28px] border-white/10"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -bottom-28 right-28 h-56 w-56 rounded-full border-[20px] border-white/[0.06]"
-        aria-hidden="true"
-      />
-      <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-inset ring-white/25">
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex items-start gap-4 sm:gap-5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-panel border border-white/10 bg-white/[0.06] text-white">
             {blocked ? (
-              <ShieldAlert className="h-7 w-7" strokeWidth={2} />
+              <ShieldAlert className="h-6 w-6" strokeWidth={1.8} />
             ) : (
-              <ShieldCheck className="h-7 w-7" strokeWidth={2} />
+              <ShieldCheck className="h-6 w-6" strokeWidth={1.8} />
             )}
           </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/70">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium uppercase leading-4 text-white/55">
               Pre-deploy gate · verdict
             </p>
-            <h2 className="mt-1.5 text-5xl font-bold leading-[0.95] tracking-[-0.035em] sm:text-[56px]">
+            <h2 className="mt-3 font-display text-[42px] font-normal leading-[1.1] tracking-[-0.02em] text-white sm:text-[52px]">
               {sim.verdictHeadline}
             </h2>
-            <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-white/85">{sim.verdictDetail}</p>
+            <p className="mt-4 max-w-xl text-caption leading-[21px] text-white/70">{sim.verdictDetail}</p>
           </div>
         </div>
-        <div className="shrink-0 self-start sm:self-center">
-          <div className="rounded-xl bg-white/10 px-4 py-3 ring-1 ring-inset ring-white/20 backdrop-blur-sm">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/65">
-              Candidate Tier-4
-            </p>
-            <p className="mt-0.5 font-mono text-[26px] font-semibold leading-tight tabular-nums">
+        <div className="shrink-0 self-start sm:self-end">
+          <div className="min-w-[164px] rounded-panel border border-white/10 bg-white/[0.05] px-4 py-3.5 backdrop-blur-sm">
+            <p className="text-[10.5px] font-medium uppercase leading-4 text-white/50">Candidate Tier-4</p>
+            <p className="mt-1.5 font-mono text-[28px] font-medium leading-none tabular-nums text-white">
               {formatFactor(sim.candidateTier4Factor)}
             </p>
-            <p className="mt-0.5 text-[11px] text-white/75">
+            <p className="mt-2 text-[11px] leading-4 text-white/55">
               Ratified {formatFactor(sim.ratifiedTier4Factor)}
             </p>
           </div>
@@ -619,10 +595,10 @@ function ExposureCard({ sim, currency }: { sim: GateSimulation; currency: Curren
   const tone: 'emerald' | 'red' | 'amber' = allowed ? 'emerald' : direction === 'overcharge' ? 'amber' : 'red';
   const iconClass =
     tone === 'emerald'
-      ? 'bg-emerald-50 text-emerald-600'
+      ? 'bg-good-tint text-good'
       : tone === 'amber'
-        ? 'bg-amber-50 text-amber-600'
-        : 'bg-red-50 text-red-600';
+        ? 'bg-warn-tint text-warn'
+        : 'bg-bad-tint text-bad';
   const sub =
     direction === 'none'
       ? 'No variance against the ratified spec'
@@ -631,25 +607,23 @@ function ExposureCard({ sim, currency }: { sim: GateSimulation; currency: Curren
         : 'Potential overcharge — refund exposure (policyholder)';
 
   return (
-    <Card className="p-5">
+    <Card className="flex flex-col p-5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-          Projected exposure
-        </p>
-        <span className={cx('flex h-8 w-8 items-center justify-center rounded-lg', iconClass)}>
+        <p className="text-[11px] font-medium uppercase leading-4 text-ink-soft">Projected exposure</p>
+        <span className={cx('flex h-8 w-8 items-center justify-center rounded-[10px]', iconClass)}>
           <Banknote className="h-4 w-4" />
         </span>
       </div>
       <p
         className={cx(
-          'mt-3 text-[28px] font-semibold leading-none tracking-[-0.025em] tabular-nums',
-          allowed ? 'text-emerald-700' : 'text-slate-900',
+          'mt-4 font-display text-[30px] font-normal leading-none tracking-[-0.02em] tabular-nums',
+          allowed ? 'text-good' : 'text-ink-strong',
         )}
       >
         {formatMoney(sim.projected.exposure, currency)}
       </p>
-      <p className="mt-2.5 text-xs font-medium text-slate-600">{sub}</p>
-      <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+      <p className="mt-3 text-micro font-medium leading-[18px] text-ink">{sub}</p>
+      <p className="mt-1.5 text-[11px] leading-[17px] text-ink-soft">
         {formatMoney(sim.baseScale.exposure, currency)} at 100-policy base scale · linear projection to{' '}
         {formatNumber(sim.projected.portfolioSize)} policies
       </p>
@@ -660,38 +634,36 @@ function ExposureCard({ sim, currency }: { sim: GateSimulation; currency: Curren
 function AffectedCard({ sim }: { sim: GateSimulation }) {
   const allowed = sim.verdict === 'ALLOWED';
   return (
-    <Card className="p-5">
+    <Card className="flex flex-col p-5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-          Affected policies
-        </p>
+        <p className="text-[11px] font-medium uppercase leading-4 text-ink-soft">Affected policies</p>
         <span
           className={cx(
-            'flex h-8 w-8 items-center justify-center rounded-lg',
-            allowed ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-600',
+            'flex h-8 w-8 items-center justify-center rounded-[10px]',
+            allowed ? 'bg-good-tint text-good' : 'bg-pill-fill text-ink-muted',
           )}
         >
           <Users className="h-4 w-4" />
         </span>
       </div>
-      <p className="mt-3 flex items-baseline gap-2">
+      <p className="mt-4 flex items-baseline gap-2">
         <span
           className={cx(
-            'text-[28px] font-semibold leading-none tracking-[-0.025em] tabular-nums',
-            allowed ? 'text-emerald-700' : 'text-slate-900',
+            'font-display text-[30px] font-normal leading-none tracking-[-0.02em] tabular-nums',
+            allowed ? 'text-good' : 'text-ink-strong',
           )}
         >
           {formatNumber(sim.projected.affectedPolicies)}
         </span>
-        <span className="text-xs font-medium tabular-nums text-slate-400">
+        <span className="text-micro font-medium tabular-nums text-ink-soft">
           / {formatNumber(sim.projected.portfolioSize)}
         </span>
       </p>
-      <p className="mt-2.5 text-xs font-medium text-slate-600">
+      <p className="mt-3 text-micro font-medium leading-[18px] text-ink">
         {formatNumber(sim.baseScale.affectedPolicies)} of {sim.baseScale.cohortPolicies} Tier-4 cohort
         policies affected at base scale
       </p>
-      <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+      <p className="mt-1.5 text-[11px] leading-[17px] text-ink-soft">
         Non-Tier-4 policies and the 10 control policies carry zero variance.
       </p>
     </Card>
@@ -703,28 +675,28 @@ function RoutingCard({ sim }: { sim: GateSimulation }) {
   const tone = allowed ? 'emerald' : sim.routeTone;
   const routeClasses =
     tone === 'emerald'
-      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+      ? 'border-good-border bg-good-tint text-good'
       : tone === 'amber'
-        ? 'border-amber-200 bg-amber-50 text-amber-900'
-        : 'border-red-200 bg-red-50 text-red-800';
+        ? 'border-warn-border bg-warn-tint text-warn'
+        : 'border-bad-border bg-bad-tint text-bad';
   const iconWrap =
     tone === 'emerald'
-      ? 'bg-emerald-50 text-emerald-600'
+      ? 'bg-good-tint text-good'
       : tone === 'amber'
-        ? 'bg-amber-50 text-amber-600'
-        : 'bg-red-50 text-red-600';
+        ? 'bg-warn-tint text-warn'
+        : 'bg-bad-tint text-bad';
 
   return (
-    <Card className="p-5">
+    <Card className="flex flex-col p-5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Routing</p>
-        <span className={cx('flex h-8 w-8 items-center justify-center rounded-lg', iconWrap)}>
+        <p className="text-[11px] font-medium uppercase leading-4 text-ink-soft">Routing</p>
+        <span className={cx('flex h-8 w-8 items-center justify-center rounded-[10px]', iconWrap)}>
           <Route className="h-4 w-4" />
         </span>
       </div>
       <div
         className={cx(
-          'mt-3 inline-flex items-start gap-2 rounded-xl border px-3 py-2 text-[13px] font-semibold leading-snug',
+          'mt-4 inline-flex items-start gap-2 self-start rounded-card border px-3.5 py-2.5 text-caption font-medium leading-[21px]',
           routeClasses,
         )}
       >
@@ -737,10 +709,8 @@ function RoutingCard({ sim }: { sim: GateSimulation }) {
         )}
         <span>{sim.route}</span>
       </div>
-      <p className="mt-2.5 text-xs font-medium leading-relaxed text-slate-600">
-        {sim.classificationLabel}
-      </p>
-      <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+      <p className="mt-3 text-micro font-medium leading-[18px] text-ink">{sim.classificationLabel}</p>
+      <p className="mt-1.5 text-[11px] leading-[17px] text-ink-soft">
         {allowed
           ? 'No human escalation needed — the change matches the ratified spec.'
           : sim.caseType === 'A'
@@ -768,25 +738,23 @@ function RegressionRow({
   return (
     <div
       className={cx(
-        'flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg px-2.5 py-2',
+        'flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[8px] px-2.5 py-2',
         highlight ? 'bg-white/[0.06] ring-1 ring-inset ring-white/10' : '',
       )}
     >
       <span
         className={cx(
-          'inline-flex w-[46px] shrink-0 justify-center rounded-md px-1.5 py-0.5 text-[10px] font-bold tracking-[0.08em] ring-1 ring-inset',
-          pass
-            ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-400/30'
-            : 'bg-red-500/15 text-red-300 ring-red-400/30',
+          'inline-flex h-[22px] w-[46px] shrink-0 items-center justify-center rounded-[6px] px-1.5 text-[10px] font-medium leading-none',
+          pass ? 'bg-good-dark/15 text-good-dark' : 'bg-bad-dark/15 text-bad-dark',
         )}
       >
         {status}
       </span>
-      <span className="text-[12px] text-slate-400">{label}</span>
+      <span className="code-muted text-[11.5px] leading-4">{label}</span>
       <span
         className={cx(
-          'ml-auto whitespace-nowrap text-[12.5px] font-semibold tabular-nums',
-          pass ? 'text-emerald-300' : 'text-red-300',
+          'ml-auto whitespace-nowrap text-[12px] font-medium leading-4 tabular-nums',
+          pass ? 'code-good' : 'code-bad',
         )}
       >
         {formatMoney(expression.left, currency)} {expression.op}{' '}
@@ -807,15 +775,15 @@ function RegressionPreviewCard({ sim, currency }: { sim: GateSimulation; currenc
   return (
     <Card className="p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+        <div className="flex items-start gap-3.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-pill-fill text-ink-muted">
             <FlaskConical className="h-[18px] w-[18px]" />
           </span>
           <div>
-            <h3 className="text-base font-semibold tracking-[-0.01em] text-slate-900">
+            <h3 className="font-display text-download-title font-normal text-ink-strong">
               Regression test preview
             </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-micro leading-[18px] text-ink-muted">
               Policy {reg.policyId} · {reg.tier} · base {formatMoney(reg.basePremium, currency)} ·
               expected {formatMoney(reg.expected, currency)}
             </p>
@@ -826,12 +794,16 @@ function RegressionPreviewCard({ sim, currency }: { sim: GateSimulation; currenc
         </Badge>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-          <span className="font-mono">regression.spec.ts · policy-1042-tier4</span>
-          <span className="font-mono">expected = round(base × 1.225 × 1.00)</span>
+      <div className="code-block mt-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] leading-4">
+          <span className="font-mono">
+            <span className="code-prompt">$</span>{' '}
+            <span className="text-white/85">regression.spec.ts</span>{' '}
+            <span className="code-muted">· policy-1042-tier4</span>
+          </span>
+          <span className="code-muted font-mono">expected = round(base × 1.225 × 1.00)</span>
         </div>
-        <div className="mt-3 space-y-1.5 font-mono">
+        <div className="mt-3.5 space-y-1.5 font-mono">
           <RegressionRow
             status={reg.onV24.passed ? 'PASS' : 'FAIL'}
             label={`${reg.onV24.version} · defect config (T4 ${formatFactor(reg.onV24.factor)})`}
@@ -844,7 +816,7 @@ function RegressionPreviewCard({ sim, currency }: { sim: GateSimulation; currenc
             expression={line(reg.onV243)}
             currency={currency}
           />
-          <div className="!my-2.5 border-t border-dashed border-slate-800" />
+          <div className="!my-3 border-t border-dashed border-white/[0.12]" />
           <RegressionRow
             status={reg.onCandidate.passed ? 'PASS' : 'FAIL'}
             label={`Candidate · T4 ${formatFactor(reg.onCandidate.factor)} · gate check`}
@@ -854,9 +826,9 @@ function RegressionPreviewCard({ sim, currency }: { sim: GateSimulation; currenc
           />
         </div>
       </div>
-      <p className="mt-3 text-xs leading-relaxed text-slate-500">
+      <p className="mt-4 text-micro leading-[18px] text-ink-muted">
         Policy {reg.policyId} must be charged{' '}
-        <span className="font-mono font-semibold text-slate-700">
+        <span className="font-mono font-medium text-ink-strong">
           round({formatMoney(reg.basePremium, currency)} × 1.225 × 1.00) = {formatMoney(reg.expected, currency)}
         </span>
         . The defect configuration v2.4 fails (

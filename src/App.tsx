@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { Fingerprint, Gauge, Lock, Network, ShieldCheck, Table2 } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Fingerprint,
+  Gauge,
+  Lock,
+  Menu,
+  Network,
+  ShieldCheck,
+  Table2,
+  X,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
   PRODUCTION_CHANGE_LOG,
@@ -53,6 +63,7 @@ const TABS: {
 export default function App() {
   const [currency, setCurrency] = useState<Currency>('USD');
   const [tab, setTab] = useState<TabId>('gate');
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   // Deterministic synthetic book + replay, computed once on the client.
   const policies = useMemo(() => generateSyntheticPolicies(), []);
@@ -89,6 +100,7 @@ export default function App() {
 
   const handleTabChange = useCallback((next: TabId) => {
     setTab(next);
+    setMobileOpen(false);
     if (next !== 'ledger') setEvidenceFocus(null);
   }, []);
 
@@ -108,6 +120,15 @@ export default function App() {
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   }, [tab]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'Home' && event.key !== 'End') {
       return;
@@ -124,61 +145,108 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <div
-        className="h-1 w-full bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-600"
-        aria-hidden="true"
-      />
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-canvas">
+      <div className="sky-field" aria-hidden="true" />
 
       {/* Header */}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 px-5 py-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-          <div className="flex items-start gap-3.5">
-            <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-emerald-400 shadow-sm ring-1 ring-inset ring-white/10">
-              <ShieldCheck className="h-6 w-6" strokeWidth={2} />
-            </div>
+      <header className="relative z-40">
+        <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:px-[72px] lg:py-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-primary text-on-primary"
+              aria-hidden="true"
+            >
+              <ShieldCheck className="h-[22px] w-[22px]" strokeWidth={1.8} />
+            </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.025em] text-slate-900">
-                  Incident-to-Fix
-                </h1>
-                <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500">
+                <h1 className="text-title font-medium text-ink-strong">Incident-to-Fix</h1>
+                <span className="hidden items-center rounded-pill border border-pill-border/70 bg-white/45 px-2.5 py-0.5 text-[11px] font-medium leading-4 text-ink-muted backdrop-blur-md xxs:inline-flex">
                   Insurance AI Trust &amp; Replay Demo
                 </span>
               </div>
-              <p className="mt-1 text-[13.5px] leading-snug text-slate-500">
+              <p className="mt-0.5 hidden text-small text-ink-muted md:block">
                 AI parses documents. Deterministic code verifies every dollar. Humans approve every action.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 lg:justify-end">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-medium text-slate-500">
-              <Lock className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+          {/* Desktop controls */}
+          <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
+            <span className="hidden items-center gap-1.5 rounded-pill border border-pill-border/70 bg-white/45 px-3.5 py-2 text-micro font-medium text-ink-muted backdrop-blur-md lg:inline-flex">
+              <Lock className="h-3.5 w-3.5 shrink-0 text-ink-soft" aria-hidden="true" />
               Synthetic Demo Dataset · Read-Only · Zero Production Writes
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-pill border border-pill-border/70 bg-white/45 px-3.5 py-2 text-micro font-medium text-ink-muted backdrop-blur-md lg:hidden">
+              <Lock className="h-3.5 w-3.5 shrink-0 text-ink-soft" aria-hidden="true" />
+              Read-only synthetic demo
             </span>
             <button
               type="button"
               onClick={() => setArchitectureOpen(true)}
               aria-haspopup="dialog"
               aria-expanded={architectureOpen}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+              className="btn-ghost"
             >
-              <Network className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+              <Network className="h-4 w-4 text-ink-soft" aria-hidden="true" />
               Architecture
             </button>
             <CurrencyToggle currency={currency} onChange={setCurrency} />
           </div>
+
+          {/* Mobile menu trigger */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pill-border/70 bg-white/55 text-ink-strong backdrop-blur-md transition-colors hover:bg-white/80 sm:hidden"
+          >
+            {mobileOpen ? <X className="h-[18px] w-[18px]" /> : <Menu className="h-[18px] w-[18px]" />}
+          </button>
         </div>
+
+        {mobileOpen && (
+          <div
+            id="mobile-menu"
+            className="absolute inset-x-0 top-full z-40 border-y border-hairline bg-surface/95 px-5 shadow-l3 backdrop-blur-xl sm:hidden"
+          >
+            <div className="divide-y divide-hairline">
+              <div className="flex items-start gap-2.5 py-3.5 text-small text-ink-muted">
+                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-ink-soft" aria-hidden="true" />
+                <span>Synthetic Demo Dataset · Read-Only · Zero Production Writes</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setArchitectureOpen(true);
+                }}
+                className="flex min-h-[52px] w-full items-center justify-between gap-3 py-3 text-left text-body-strong font-medium text-ink-strong"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Network className="h-[18px] w-[18px] text-ink-soft" aria-hidden="true" />
+                  Architecture
+                </span>
+                <ArrowUpRight className="h-4 w-4 text-ink-soft" aria-hidden="true" />
+              </button>
+              <div className="flex items-center justify-between gap-3 py-3">
+                <span className="text-small text-ink-muted">Display currency</span>
+                <CurrencyToggle currency={currency} onChange={setCurrency} />
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Tabs */}
       <nav
-        className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md supports-[backdrop-filter]:bg-white/80"
+        className="sticky top-0 z-30 border-b border-hairline/90 bg-canvas/80 backdrop-blur-xl"
         aria-label="Demo sections"
       >
         <div
-          className="no-scrollbar mx-auto flex w-full max-w-[1320px] items-stretch gap-1 overflow-x-auto px-5 sm:px-8"
+          className="no-scrollbar mx-auto flex w-full max-w-[1280px] items-stretch gap-6 overflow-x-auto px-5 sm:gap-8 sm:px-8 lg:px-[72px]"
           role="tablist"
           aria-label="Incident-to-Fix workflow"
         >
@@ -197,26 +265,26 @@ export default function App() {
                 onClick={() => handleTabChange(t.id)}
                 onKeyDown={(e) => onTabKeyDown(e, index)}
                 className={cx(
-                  'group relative flex shrink-0 items-center gap-2 px-3 py-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900 sm:px-4',
-                  active ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900',
+                  'group relative flex shrink-0 items-center gap-2 whitespace-nowrap py-4 text-caption font-medium transition-colors',
+                  active ? 'text-ink-strong' : 'text-ink-soft hover:text-ink-strong',
                 )}
               >
                 <Icon
                   className={cx(
                     'h-4 w-4 shrink-0 transition-colors',
-                    active ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600',
+                    active ? 'text-ink-strong' : 'text-ink-soft group-hover:text-ink-muted',
                   )}
                 />
-                <span className="whitespace-nowrap">{t.label}</span>
+                <span>{t.label}</span>
                 {t.meta && (
                   <span
                     className={cx(
-                      'ml-0.5 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold',
+                      'ml-0.5 inline-flex h-[22px] items-center rounded-pill border px-2 text-[11px] font-medium leading-none',
                       t.metaTone === 'amber'
-                        ? 'border-amber-200 bg-amber-50 text-amber-800'
+                        ? 'border-warn-border bg-warn-tint text-warn'
                         : active
-                          ? 'border-slate-300 bg-slate-100 text-slate-700'
-                          : 'border-slate-200 bg-slate-50 text-slate-500',
+                          ? 'border-pill-border bg-white/70 text-ink-muted'
+                          : 'border-hairline bg-white/50 text-ink-soft',
                     )}
                   >
                     {t.meta}
@@ -224,7 +292,7 @@ export default function App() {
                 )}
                 {active && (
                   <span
-                    className="absolute inset-x-3 -bottom-px h-[2px] rounded-full bg-slate-900"
+                    className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-ink-strong"
                     aria-hidden="true"
                   />
                 )}
@@ -235,7 +303,7 @@ export default function App() {
       </nav>
 
       {/* Panels — kept mounted so simulator, decisions and ledger state survive tab switches. */}
-      <main className="mx-auto w-full max-w-[1320px] flex-1 px-5 py-7 sm:px-8 sm:py-8">
+      <main className="relative z-10 mx-auto w-full max-w-[1280px] flex-1 px-5 pb-16 pt-8 xs:px-6 sm:px-8 sm:pb-20 sm:pt-10 lg:px-[72px]">
         <div
           id="panel-gate"
           role="tabpanel"
@@ -283,17 +351,28 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="mt-8 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-3 px-5 py-7 text-xs leading-relaxed text-slate-500 sm:px-8 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
-          <p className="max-w-3xl">
-            <span className="font-semibold text-slate-600">Synthetic demonstration only.</span> All policies,
-            identities, configuration changes and amounts are fictional. Missing approval evidence is treated
-            as a control gap and escalated to Security — a suspected unauthorized change, with no assertion of
-            malicious intent. Human review actions are
-            simulated in memory and write nothing to production. Currency toggle reuses the same numeric
-            values (no FX conversion).
-          </p>
-          <p className="shrink-0 font-mono text-[11px] leading-relaxed text-slate-400 lg:text-right">
+      <footer className="relative z-10 mt-6 border-t border-hairline bg-canvas sm:mt-10">
+        <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-5 py-8 sm:px-8 lg:flex-row lg:items-start lg:justify-between lg:gap-12 lg:px-[72px] lg:py-10">
+          <div className="max-w-3xl">
+            <div className="flex items-center gap-2">
+              <span
+                className="flex h-6 w-6 items-center justify-center rounded-[7px] bg-primary text-on-primary"
+                aria-hidden="true"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.9} />
+              </span>
+              <span className="text-caption font-medium text-ink-strong">Incident-to-Fix</span>
+              <span className="text-micro text-ink-soft">· Synthetic demonstration only</span>
+            </div>
+            <p className="mt-3 max-w-2xl text-small text-ink-muted">
+              <span className="font-medium text-ink-strong">Synthetic demonstration only.</span> All policies,
+              identities, configuration changes and amounts are fictional. Missing approval evidence is treated
+              as a control gap and escalated to Security — a suspected unauthorized change, with no assertion of
+              malicious intent. Human review actions are simulated in memory and write nothing to production.
+              Currency toggle reuses the same numeric values (no FX conversion).
+            </p>
+          </div>
+          <p className="shrink-0 font-mono text-[11px] leading-[18px] text-ink-soft lg:text-right">
             100% client-side · zero backend · no external API calls
             <br />
             Deterministic TypeScript replay · SHA-256 via Web Crypto
@@ -315,7 +394,7 @@ function CurrencyToggle({
 }) {
   return (
     <div
-      className="inline-flex items-center gap-0.5 rounded-xl border border-slate-200 bg-slate-100/80 p-1"
+      className="inline-flex h-8 items-center gap-0.5 rounded-pill border border-black/10 bg-glass/70 px-1 py-[3px] backdrop-blur-md"
       role="group"
       aria-label="Display currency — same numeric values, no conversion"
     >
@@ -334,17 +413,12 @@ function CurrencyToggle({
                 : 'Display amounts in INR (₹) — same numeric values, no FX conversion'
             }
             className={cx(
-              'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2',
-              active
-                ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
-                : 'text-slate-500 hover:text-slate-900',
+              'inline-flex h-6 items-center gap-1 rounded-pill px-2.5 text-micro font-medium leading-none transition-all',
+              active ? 'bg-white/90 text-ink-strong shadow-l1' : 'text-ink-soft hover:text-ink-muted',
             )}
           >
             <span
-              className={cx(
-                'text-sm font-bold leading-none',
-                active ? (c === 'USD' ? 'text-emerald-600' : 'text-amber-600') : 'text-slate-400',
-              )}
+              className={cx('text-[13px] leading-none', active ? 'text-ink-strong' : 'text-ink-soft')}
               aria-hidden="true"
             >
               {symbol}

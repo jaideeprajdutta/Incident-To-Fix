@@ -110,13 +110,13 @@ export default function PolicyReplay({
 
   const filters: { id: FilterId; label: string; count: number; dot: string | null }[] = [
     { id: 'ALL', label: 'All', count: kpis.total, dot: null },
-    { id: 'INC-A', label: 'INC-A', count: kpis.incACount, dot: 'bg-amber-400' },
-    { id: 'INC-B', label: 'INC-B', count: kpis.incBCount, dot: 'bg-red-500' },
-    { id: 'CLEAN', label: 'Clean', count: kpis.clean, dot: 'bg-emerald-500' },
+    { id: 'INC-A', label: 'INC-A', count: kpis.incACount, dot: 'bg-warn' },
+    { id: 'INC-B', label: 'INC-B', count: kpis.incBCount, dot: 'bg-bad' },
+    { id: 'CLEAN', label: 'Clean', count: kpis.clean, dot: 'bg-good' },
   ];
 
   return (
-    <div className="animate-fade-up space-y-6">
+    <div className="animate-fade-up space-y-7 sm:space-y-9">
       <SectionHeading
         eyebrow="Tab 02 · Live 100-Policy Replay & Human Review"
         title="Every premium re-priced. Every finding traced. Every action human."
@@ -125,7 +125,7 @@ export default function PolicyReplay({
           <Badge
             tone={reconciliation.passed ? 'emerald' : 'red'}
             dot
-            className="px-3 py-1.5"
+            className="px-3.5 py-2"
             title={reconciliation.checks
               .map((c) => `${c.passed ? 'PASS' : 'FAIL'} ${c.label}: ${c.actual} (expected ${c.expected})`)
               .join('\n')}
@@ -138,14 +138,14 @@ export default function PolicyReplay({
       />
 
       {/* KPI cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
         <KpiCard
           label="Policies Replayed"
           value={formatNumber(kpis.total)}
           sub="Policy IDs 1001–1100"
           footnote="5 raw inputs per policy · 8 changes replayed"
           icon={Layers}
-          iconClass="bg-slate-100 text-slate-600"
+          iconClass="bg-pill-fill text-ink-muted"
         />
         <KpiCard
           label="Flagged Policies"
@@ -154,7 +154,7 @@ export default function PolicyReplay({
           footnote={`INC-A ${formatNumber(kpis.incACount)} · INC-B ${formatNumber(kpis.incBCount)}`}
           footnoteTone="amber"
           icon={TriangleAlert}
-          iconClass="bg-amber-50 text-amber-600"
+          iconClass="bg-warn-tint text-warn"
         />
         <KpiCard
           label="Total Exposure"
@@ -163,7 +163,7 @@ export default function PolicyReplay({
           footnote={`INC-A ${formatMoney(kpis.incAExposure, currency)} + INC-B ${formatMoney(kpis.incBExposure, currency)}`}
           footnoteTone="red"
           icon={Banknote}
-          iconClass="bg-red-50 text-red-600"
+          iconClass="bg-bad-tint text-bad"
         />
         <KpiCard
           label="Clean Policies"
@@ -172,13 +172,13 @@ export default function PolicyReplay({
           footnote={`Decoy CHG-2404 cleared at ${formatMoney(0, currency)} · 10 non-Tier-4 controls clean`}
           footnoteTone="emerald"
           icon={ShieldCheck}
-          iconClass="bg-emerald-50 text-emerald-600"
-          valueClass="text-emerald-700"
+          iconClass="bg-good-tint text-good"
+          valueClass="text-good"
         />
       </div>
 
       {/* Incident cards */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
         {replay.incidents.map((incident) => (
           <IncidentCard
             key={incident.code}
@@ -193,34 +193,38 @@ export default function PolicyReplay({
       </div>
 
       {/* Change attribution strip */}
-      <Card className="px-5 py-4 sm:px-6">
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-            <GitBranch className="h-4 w-4 text-slate-400" />
-            Change attribution
-            <span className="font-normal text-slate-400">· 8 changes · linked flagged policies / exposure</span>
+      <Card className="px-5 py-4 sm:px-6 sm:py-5">
+        <div className="flex flex-col gap-3.5 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption font-medium text-ink-strong">
+            <span className="flex items-center gap-2">
+              <GitBranch className="h-4 w-4 text-ink-soft" />
+              Change attribution
+            </span>
+            <span className="font-normal text-ink-soft">
+              · 8 changes · linked flagged policies / exposure
+            </span>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             {replay.changeImpacts.map((impact) => {
               const contributing = impact.linkedPolicyCount > 0;
               const isDecoy = impact.change.id === 'CHG-2404';
               const toneClass = contributing
                 ? impact.change.approvalStatus === 'Approved'
-                  ? 'border-amber-200 bg-amber-50 text-amber-900'
-                  : 'border-red-200 bg-red-50 text-red-800'
+                  ? 'border-warn-border bg-warn-tint text-warn'
+                  : 'border-bad-border bg-bad-tint text-bad'
                 : isDecoy
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                  : 'border-slate-200 bg-slate-50 text-slate-500';
+                  ? 'border-good-border bg-good-tint text-good'
+                  : 'border-hairline bg-canvas text-ink-soft';
               return (
                 <span
                   key={impact.change.id}
                   title={`${impact.change.version} · ${impact.statusLabel}`}
                   className={cx(
-                    'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11px] font-medium',
+                    'inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill border px-3 py-1 text-[11.5px] font-medium leading-[18px]',
                     toneClass,
                   )}
                 >
-                  <span className="font-mono font-semibold">{impact.change.id}</span>
+                  <span className="font-mono font-medium">{impact.change.id}</span>
                   {contributing ? (
                     <span>
                       · {impact.linkedPolicyCount} · {formatMoney(impact.linkedExposure, currency)}
@@ -243,15 +247,15 @@ export default function PolicyReplay({
       {/* Human decision log */}
       <Card className="p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+          <div className="flex items-start gap-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-pill-fill text-ink-muted">
               <Clock className="h-[18px] w-[18px]" />
             </span>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+              <p className="text-[11px] font-medium uppercase leading-4 text-ink-soft">
                 Human review audit trail
               </p>
-              <h3 className="mt-0.5 text-base font-semibold tracking-[-0.01em] text-slate-900">
+              <h3 className="mt-1 font-display text-download-title font-normal text-ink-strong">
                 Human Decision Log
               </h3>
             </div>
@@ -262,25 +266,25 @@ export default function PolicyReplay({
         </div>
 
         {decisionLog.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-6 text-center">
-            <p className="text-sm font-medium text-slate-600">No human decisions recorded yet</p>
-            <p className="mx-auto mt-1 max-w-xl text-xs leading-relaxed text-slate-500">
-              Use <span className="font-medium text-slate-700">Approve</span>,{' '}
-              <span className="font-medium text-slate-700">Reject</span>, or{' '}
-              <span className="font-medium text-slate-700">Request Evidence</span> on an incident card. Every
+          <div className="mt-5 rounded-panel border border-dashed border-pill-border/80 bg-canvas/60 px-4 py-7 text-center">
+            <p className="text-caption font-medium text-ink-strong">No human decisions recorded yet</p>
+            <p className="mx-auto mt-1.5 max-w-xl text-micro leading-[18px] text-ink-muted">
+              Use <span className="font-medium text-ink-strong">Approve</span>,{' '}
+              <span className="font-medium text-ink-strong">Reject</span>, or{' '}
+              <span className="font-medium text-ink-strong">Request Evidence</span> on an incident card. Every
               action is timestamped (UTC), written to this log in memory, and included in the downloadable audit
               pack. No production system is touched.
             </p>
           </div>
         ) : (
-          <ol className="nice-scroll mt-4 max-h-[300px] space-y-2 overflow-y-auto pr-1">
+          <ol className="nice-scroll mt-5 max-h-[320px] divide-y divide-hairline overflow-y-auto border-t border-hairline">
             {decisionLog.map((entry) => (
               <li
                 key={entry.id}
-                className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 sm:flex-row sm:items-start sm:gap-4"
+                className="flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:gap-4"
               >
-                <div className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[11px] text-slate-500 sm:w-[196px]">
-                  <Clock className="h-3.5 w-3.5 text-slate-400" />
+                <div className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[11.5px] leading-5 text-ink-soft sm:w-[200px]">
+                  <Clock className="h-3.5 w-3.5 text-ink-soft" />
                   {formatUtcTimestamp(new Date(entry.timestamp))}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -289,9 +293,9 @@ export default function PolicyReplay({
                       {entry.incident}
                     </Badge>
                     <Badge tone={DECISION_TONE[entry.action]}>{ACTION_LABEL[entry.action]}</Badge>
-                    <span className="font-mono text-[10.5px] text-slate-400">{entry.id}</span>
+                    <span className="font-mono text-[11px] text-ink-soft">{entry.id}</span>
                   </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{entry.note}</p>
+                  <p className="mt-2 text-micro leading-[18px] text-ink-muted">{entry.note}</p>
                 </div>
               </li>
             ))}
@@ -300,35 +304,35 @@ export default function PolicyReplay({
       </Card>
 
       {/* Policy table */}
-      <Card>
-        <div className="flex flex-col gap-3 px-5 pb-4 pt-5 sm:flex-row sm:items-start sm:justify-between sm:px-6 sm:pt-6">
+      <Card className="overflow-hidden">
+        <div className="flex flex-col gap-4 px-5 pb-5 pt-5 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:pb-6 sm:pt-6">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+            <p className="text-[11px] font-medium uppercase leading-4 text-ink-soft">
               Deterministic replay output
             </p>
-            <h3 className="mt-1 text-lg font-semibold tracking-[-0.015em] text-slate-900">
+            <h3 className="mt-1.5 font-display text-download-title font-normal text-ink-strong">
               Policy Replay Ledger
             </h3>
-            <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-slate-500">
+            <p className="mt-1.5 max-w-2xl text-small leading-[19.5px] text-ink-muted">
               Charged premium is the stored PAS outcome. Expected premium is recomputed from raw inputs at the
               ratified factors. Click any flagged row to open its cause chain.
             </p>
           </div>
-          <label className="relative block w-full shrink-0 sm:w-[210px]">
+          <label className="relative block w-full shrink-0 sm:w-[230px]">
             <span className="sr-only">Search by policy ID</span>
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
             <input
               type="text"
               inputMode="numeric"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search policy ID…"
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-slate-400 focus:bg-white"
+              className="field h-10 w-full rounded-pill py-2 pl-9 pr-4 text-small"
             />
           </label>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-t border-hairline px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter policies by classification">
             {filters.map((f) => {
               const active = filter === f.id;
@@ -339,18 +343,18 @@ export default function PolicyReplay({
                   aria-pressed={active}
                   onClick={() => setFilter(f.id)}
                   className={cx(
-                    'inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2',
+                    'inline-flex h-8 items-center gap-2 rounded-pill border px-3.5 text-micro font-medium transition-colors',
                     active
-                      ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900',
+                      ? 'border-button-dark bg-button-dark text-white'
+                      : 'border-hairline bg-white text-ink-muted hover:border-pill-border hover:text-ink-strong',
                   )}
                 >
                   {f.dot && <span className={cx('h-1.5 w-1.5 rounded-full', f.dot)} aria-hidden="true" />}
                   {f.label}
                   <span
                     className={cx(
-                      'rounded px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums',
-                      active ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500',
+                      'inline-flex h-5 min-w-[22px] items-center justify-center rounded-pill px-1.5 font-mono text-[10.5px] leading-none',
+                      active ? 'bg-white/15 text-white' : 'bg-pill-fill text-ink-muted',
                     )}
                   >
                     {formatNumber(f.count)}
@@ -359,17 +363,17 @@ export default function PolicyReplay({
               );
             })}
           </div>
-          <p className="flex items-center gap-1.5 text-[11px] text-slate-400">
-            <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-slate-200 text-slate-400">
+          <p className="flex items-center gap-1.5 text-[11px] leading-4 text-ink-soft">
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded-[5px] border border-hairline text-ink-soft">
               <ChevronRight className="h-3 w-3" />
             </span>
             Flagged rows open the 5-step cause chain
           </p>
         </div>
 
-        <div className="nice-scroll max-h-[620px] overflow-auto border-t border-slate-100">
-          <table className="w-full min-w-[860px] border-collapse text-left">
-            <thead className="sticky top-0 z-10 bg-slate-50/95 backdrop-blur">
+        <div className="nice-scroll max-h-[620px] overflow-auto border-t border-hairline">
+          <table className="w-full min-w-[880px] border-collapse text-left">
+            <thead className="sticky top-0 z-10 bg-canvas/95 backdrop-blur">
               <tr>
                 <Th className="pl-6">Policy ID</Th>
                 <Th>Issue Date</Th>
@@ -396,9 +400,9 @@ export default function PolicyReplay({
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-6 py-12 text-center">
-                    <p className="text-sm font-medium text-slate-600">No policies match this view</p>
-                    <p className="mt-1 text-xs text-slate-400">
+                  <td colSpan={8} className="px-6 py-14 text-center">
+                    <p className="text-caption font-medium text-ink-strong">No policies match this view</p>
+                    <p className="mt-1 text-micro text-ink-soft">
                       Try another filter or clear the policy ID search.
                     </p>
                     <button
@@ -407,7 +411,7 @@ export default function PolicyReplay({
                         setFilter('ALL');
                         setQuery('');
                       }}
-                      className="mt-3 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                      className="mt-4 rounded-pill border border-hairline bg-white px-4 py-2 text-micro font-medium text-ink-strong transition-colors hover:bg-canvas"
                     >
                       Reset filters
                     </button>
@@ -418,26 +422,27 @@ export default function PolicyReplay({
           </table>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-slate-100 px-5 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex flex-col gap-2 border-t border-hairline px-5 py-4 text-micro leading-[18px] text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
-            Showing <span className="font-semibold tabular-nums text-slate-700">{formatNumber(filtered.length)}</span>{' '}
-            of <span className="font-semibold tabular-nums text-slate-700">{formatNumber(kpis.total)}</span>{' '}
+            Showing{' '}
+            <span className="font-medium tabular-nums text-ink-strong">{formatNumber(filtered.length)}</span> of{' '}
+            <span className="font-medium tabular-nums text-ink-strong">{formatNumber(kpis.total)}</span>{' '}
             policies
             {trimmedQuery !== '' && (
               <>
                 {' '}
-                matching “<span className="font-medium text-slate-700">{trimmedQuery}</span>”
+                matching “<span className="font-medium text-ink-strong">{trimmedQuery}</span>”
               </>
             )}
-            <span className="mx-2 text-slate-300">·</span>
+            <span className="mx-2 text-pill-border">·</span>
             Variance = expected − charged
           </p>
           <p className="flex items-center gap-2">
-            <span className="text-slate-500">Visible variance</span>
+            <span className="text-ink-soft">Visible variance</span>
             <span
               className={cx(
-                'font-mono text-[13px] font-semibold tabular-nums',
-                visibleVariance > 0 ? 'text-red-600' : 'text-slate-700',
+                'font-mono text-caption font-medium tabular-nums',
+                visibleVariance > 0 ? 'text-bad' : 'text-ink-strong',
               )}
             >
               {formatMoney(visibleVariance, currency, { signed: visibleVariance > 0 })}
@@ -466,7 +471,7 @@ function KpiCard({
   footnoteTone = 'slate',
   icon: Icon,
   iconClass,
-  valueClass = 'text-slate-900',
+  valueClass = 'text-ink-strong',
 }: {
   label: string;
   value: string;
@@ -479,30 +484,35 @@ function KpiCard({
 }) {
   const footnoteClass =
     footnoteTone === 'amber'
-      ? 'text-amber-700'
+      ? 'text-warn'
       : footnoteTone === 'red'
-        ? 'text-red-700'
+        ? 'text-bad'
         : footnoteTone === 'emerald'
-          ? 'text-emerald-700'
-          : 'text-slate-500';
+          ? 'text-good'
+          : 'text-ink-muted';
   return (
-    <Card className="flex flex-col p-5">
+    <Card className="flex flex-col p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-400">{label}</p>
-        <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', iconClass)}>
-          <Icon className="h-[18px] w-[18px]" />
+        <p className="text-[11px] font-medium uppercase leading-4 text-ink-soft">{label}</p>
+        <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]', iconClass)}>
+          <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
         </span>
       </div>
       <p
         className={cx(
-          'mt-3 text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums',
+          'mt-5 font-display text-[34px] font-normal leading-none tracking-[-0.02em] tabular-nums sm:text-[38px]',
           valueClass,
         )}
       >
         {value}
       </p>
-      <p className="mt-2.5 text-xs font-medium leading-relaxed text-slate-600">{sub}</p>
-      <p className={cx('mt-2 border-t border-slate-100 pt-2.5 text-[11px] font-medium leading-relaxed', footnoteClass)}>
+      <p className="mt-3 text-micro font-medium leading-[18px] text-ink">{sub}</p>
+      <p
+        className={cx(
+          'mt-3 border-t border-hairline pt-3 text-[11.5px] font-medium leading-[18px]',
+          footnoteClass,
+        )}
+      >
         {footnote}
       </p>
     </Card>
@@ -536,11 +546,7 @@ function IncidentCard({
       : '—';
 
   return (
-    <Card className="relative flex flex-col overflow-hidden p-5 sm:p-6">
-      <span
-        className={cx('absolute inset-y-0 left-0 w-1', isCaseA ? 'bg-amber-400' : 'bg-red-500')}
-        aria-hidden="true"
-      />
+    <Card className="relative flex flex-col overflow-hidden p-5 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={tone} dot>
@@ -548,57 +554,61 @@ function IncidentCard({
           </Badge>
           <Badge tone="slate">Case {incident.caseType}</Badge>
           {isCaseA ? (
-            <span className="text-[11px] font-medium text-slate-400">Valid ticket · wrong math</span>
+            <span className="text-[11px] font-medium leading-4 text-ink-soft">
+              Valid ticket · wrong math
+            </span>
           ) : (
-            <span className="text-[11px] font-medium text-slate-400">Missing ticket · authorization gap</span>
+            <span className="text-[11px] font-medium leading-4 text-ink-soft">
+              Missing ticket · authorization gap
+            </span>
           )}
         </div>
         <DecisionBadge decision={decision} />
       </div>
 
-      <h3 className="mt-3 text-lg font-semibold leading-snug tracking-[-0.015em] text-slate-900">
+      <h3 className="mt-4 font-display text-card-title font-normal text-ink-strong sm:text-download-title">
         {incident.title}
       </h3>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">{incident.description}</p>
+      <p className="mt-2 text-caption leading-[21px] text-ink-muted">{incident.description}</p>
 
-      <div className="mt-4 grid grid-cols-3 divide-x divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-slate-50/60">
-        <div className="px-3.5 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Policies</p>
-          <p className="mt-1 text-[22px] font-semibold leading-none tabular-nums text-slate-900">
+      <div className="mt-5 grid grid-cols-3 divide-x divide-hairline border-y border-hairline">
+        <div className="px-3.5 py-4 pl-0">
+          <p className="text-[10.5px] font-medium uppercase leading-4 text-ink-soft">Policies</p>
+          <p className="mt-2 font-display text-[24px] font-normal leading-none tracking-[-0.01em] tabular-nums text-ink-strong">
             {formatNumber(incident.policyCount)}
           </p>
         </div>
-        <div className="px-3.5 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Exposure</p>
+        <div className="px-3.5 py-4">
+          <p className="text-[10.5px] font-medium uppercase leading-4 text-ink-soft">Exposure</p>
           <p
             className={cx(
-              'mt-1 text-[22px] font-semibold leading-none tabular-nums',
-              isCaseA ? 'text-amber-700' : 'text-red-700',
+              'mt-2 font-display text-[24px] font-normal leading-none tracking-[-0.01em] tabular-nums',
+              isCaseA ? 'text-warn' : 'text-bad',
             )}
           >
             {formatMoney(incident.exposure, currency)}
           </p>
         </div>
-        <div className="px-3.5 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Linked change</p>
-          <p className="mt-1 truncate font-mono text-[15px] font-semibold leading-6 text-slate-900">
+        <div className="px-3.5 py-4 pr-0">
+          <p className="text-[10.5px] font-medium uppercase leading-4 text-ink-soft">Linked change</p>
+          <p className="mt-2 truncate font-mono text-[15px] font-medium leading-6 text-ink-strong">
             {change?.id ?? '—'}
           </p>
         </div>
       </div>
 
-      <dl className="mt-4 space-y-2.5 text-xs">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-          <dt className="w-24 shrink-0 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-slate-400">
+      <dl className="mt-5 space-y-3 text-small">
+        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+          <dt className="w-24 shrink-0 text-[10.5px] font-medium uppercase leading-4 text-ink-soft">
             Routing
           </dt>
           <dd>
             <span
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold',
+                'inline-flex items-center gap-1.5 rounded-pill border px-3 py-1 text-micro font-medium',
                 isCaseA
-                  ? 'border-amber-200 bg-amber-50 text-amber-900'
-                  : 'border-red-200 bg-red-50 text-red-800',
+                  ? 'border-warn-border bg-warn-tint text-warn'
+                  : 'border-bad-border bg-bad-tint text-bad',
               )}
             >
               {incident.route}
@@ -606,36 +616,36 @@ function IncidentCard({
           </dd>
         </div>
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
-          <dt className="w-24 shrink-0 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-slate-400">
+          <dt className="w-24 shrink-0 text-[10.5px] font-medium uppercase leading-4 text-ink-soft">
             Approval
           </dt>
-          <dd className="leading-relaxed text-slate-600">
+          <dd className="leading-[21px] text-ink-muted">
             {isCaseA ? (
               <>
-                <span className="font-mono font-semibold text-slate-800">{change?.approvalRef}</span> · approved by{' '}
+                <span className="font-mono font-medium text-ink-strong">{change?.approvalRef}</span> · approved by{' '}
                 {change?.approvedBy ?? 'CAB'} · actor{' '}
-                <span className="font-mono text-slate-800">{change?.actor}</span>
+                <span className="font-mono text-ink-strong">{change?.actor}</span>
               </>
             ) : (
               <>
                 No ticket or CAB approval found · actor{' '}
-                <span className="font-mono font-semibold text-slate-800">{change?.actor}</span> via{' '}
+                <span className="font-mono font-medium text-ink-strong">{change?.actor}</span> via{' '}
                 <span className="font-mono">{change?.actorVia}</span>
               </>
             )}
           </dd>
         </div>
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
-          <dt className="w-24 shrink-0 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-slate-400">
+          <dt className="w-24 shrink-0 text-[10.5px] font-medium uppercase leading-4 text-ink-soft">
             Evidence
           </dt>
-          <dd className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-600">
-            <span className="font-mono font-semibold text-slate-800">{evidenceRange}</span>
-            <span className="text-slate-300">·</span>
+          <dd className="flex flex-wrap items-center gap-x-2 gap-y-1 leading-[21px] text-ink-muted">
+            <span className="font-mono font-medium text-ink-strong">{evidenceRange}</span>
+            <span className="text-pill-border">·</span>
             <button
               type="button"
               onClick={() => onOpenEvidence(incident.code)}
-              className="inline-flex items-center gap-1 font-semibold text-slate-700 underline decoration-slate-300 underline-offset-2 transition-colors hover:text-slate-900 hover:decoration-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-1 font-medium text-ink-strong underline decoration-hairline-strong underline-offset-[3px] transition-colors hover:decoration-ink-strong"
             >
               View in Evidence Ledger
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -645,21 +655,19 @@ function IncidentCard({
       </dl>
 
       {/* Decision controls */}
-      <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
+      <div className="mt-6 border-t border-hairline pt-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-            Human decision
-          </p>
-          <p className="text-[10.5px] text-slate-400">Read-only · logged locally · no production writes</p>
+          <p className="text-[11px] font-medium uppercase leading-4 text-ink-soft">Human decision</p>
+          <p className="text-[11px] leading-4 text-ink-soft">Read-only · logged locally · no production writes</p>
         </div>
-        <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
           <DecisionButton
             action="Approved"
             label="Approve"
             icon={<Check className="h-4 w-4" />}
             active={decision === 'Approved'}
-            activeClass="border-emerald-600 bg-emerald-600 text-white shadow-sm"
-            idleClass="border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-800"
+            activeClass="border-good bg-good text-white"
+            idleClass="border-hairline bg-white text-ink-strong hover:border-good-border hover:bg-good-tint"
             onClick={() => onDecision(incident.code, 'Approved')}
           />
           <DecisionButton
@@ -667,8 +675,8 @@ function IncidentCard({
             label="Reject"
             icon={<X className="h-4 w-4" />}
             active={decision === 'Rejected'}
-            activeClass="border-red-600 bg-red-600 text-white shadow-sm"
-            idleClass="border-slate-200 bg-white text-slate-700 hover:border-red-300 hover:bg-red-50/50 hover:text-red-800"
+            activeClass="border-bad bg-bad text-white"
+            idleClass="border-hairline bg-white text-ink-strong hover:border-bad-border hover:bg-bad-tint"
             onClick={() => onDecision(incident.code, 'Rejected')}
           />
           <DecisionButton
@@ -676,15 +684,15 @@ function IncidentCard({
             label="Request Evidence"
             icon={<Search className="h-4 w-4" />}
             active={decision === 'Evidence Requested'}
-            activeClass="border-amber-400 bg-amber-400 text-amber-950 shadow-sm"
-            idleClass="border-slate-200 bg-white text-slate-700 hover:border-amber-300 hover:bg-amber-50/60 hover:text-amber-900"
+            activeClass="border-warn bg-warn text-white"
+            idleClass="border-hairline bg-white text-ink-strong hover:border-warn-border hover:bg-warn-tint"
             onClick={() => onDecision(incident.code, 'Evidence Requested')}
           />
         </div>
-        <p className="mt-2.5 text-[11px] leading-relaxed text-slate-500" aria-live="polite">
+        <p className="mt-3 text-micro leading-[18px] text-ink-muted" aria-live="polite">
           {lastEntry ? (
             <>
-              <span className="font-semibold text-slate-700">
+              <span className="font-medium text-ink-strong">
                 Last action: {ACTION_LABEL[lastEntry.action]}
               </span>{' '}
               at <span className="font-mono">{formatUtcTimestamp(new Date(lastEntry.timestamp))}</span> —{' '}
@@ -697,8 +705,8 @@ function IncidentCard({
       </div>
 
       {!isCaseA && (
-        <p className="mt-4 flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-[11.5px] font-medium leading-relaxed text-slate-600">
-          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+        <p className="mt-5 flex items-start gap-2.5 rounded-panel border border-hairline bg-canvas/70 px-4 py-3.5 text-micro font-medium leading-[18px] text-ink-muted">
+          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warn" aria-hidden="true" />
           <span>{SECURITY_DISCLAIMER}</span>
         </p>
       )}
@@ -745,7 +753,7 @@ function DecisionButton({
       aria-label={`${label} — ${action}`}
       onClick={onClick}
       className={cx(
-        'inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2',
+        'inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-pill border px-3.5 py-2 text-small font-medium transition-all',
         active ? activeClass : idleClass,
       )}
     >
@@ -768,7 +776,7 @@ function Th({
     <th
       scope="col"
       className={cx(
-        'whitespace-nowrap border-b border-slate-200 px-4 py-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-slate-500',
+        'whitespace-nowrap border-b border-hairline bg-canvas/60 px-4 py-3 text-[10.5px] font-medium uppercase leading-4 text-ink-soft',
         align === 'right' ? 'text-right' : 'text-left',
         className,
       )}
@@ -791,57 +799,55 @@ function PolicyRow({
 }) {
   const { policy, flagged, classification, variance } = result;
   const incidentTone: Tone = classification === 'INC-A' ? 'amber' : 'red';
-  const flaggedAccent =
-    classification === 'INC-A'
-      ? 'border-l-amber-400'
-      : classification === 'INC-B'
-        ? 'border-l-red-500'
-        : 'border-l-transparent';
+  const dotClass = classification === 'INC-A' ? 'bg-warn' : 'bg-bad';
 
   return (
     <tr
       onClick={flagged ? () => onOpen(policy.id) : undefined}
       className={cx(
-        'border-b border-slate-100 border-l-2 transition-colors last:border-b-0',
-        flaggedAccent,
-        flagged ? 'cursor-pointer hover:bg-slate-50' : 'hover:bg-slate-50/40',
-        selected && 'bg-slate-100/80 hover:bg-slate-100/80',
+        'border-b border-hairline transition-colors last:border-b-0',
+        flagged ? 'cursor-pointer hover:bg-canvas' : 'hover:bg-canvas/60',
+        selected && 'bg-pill-fill/50 hover:bg-pill-fill/50',
       )}
     >
-      <td className="whitespace-nowrap px-4 py-3 pl-5">
-        <span
-          className={cx(
-            'font-mono text-[13px] tabular-nums',
-            flagged ? 'font-semibold text-slate-900' : 'font-medium text-slate-600',
-          )}
-        >
-          {policy.id}
+      <td className="whitespace-nowrap px-4 py-3.5 pl-6">
+        <span className="inline-flex items-center gap-2">
+          {flagged && <span className={cx('h-1.5 w-1.5 shrink-0 rounded-full', dotClass)} aria-hidden="true" />}
+          <span
+            className={cx(
+              'font-mono text-[13px] tabular-nums',
+              flagged ? 'font-medium text-ink-strong' : 'text-ink-muted',
+              !flagged && 'ml-3.5',
+            )}
+          >
+            {policy.id}
+          </span>
         </span>
       </td>
-      <td className="whitespace-nowrap px-4 py-3 text-[13px] tabular-nums text-slate-600">
+      <td className="whitespace-nowrap px-4 py-3.5 text-small tabular-nums text-ink-muted">
         {formatIsoDate(policy.issueDate)}
       </td>
-      <td className="whitespace-nowrap px-4 py-3">
-        <span className="inline-flex h-6 min-w-[34px] items-center justify-center rounded-md border border-slate-200 bg-slate-50 px-1.5 font-mono text-[11px] font-semibold text-slate-700">
+      <td className="whitespace-nowrap px-4 py-3.5">
+        <span className="inline-flex h-6 min-w-[36px] items-center justify-center rounded-pill border border-hairline bg-canvas px-2 font-mono text-[11px] font-medium text-ink-muted">
           {policy.tier}
         </span>
       </td>
-      <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-[12.5px] tabular-nums text-slate-800">
+      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-[12.5px] tabular-nums text-ink-strong">
         {formatMoney(policy.chargedPremium, currency)}
       </td>
-      <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-[12.5px] tabular-nums text-slate-700">
+      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-[12.5px] tabular-nums text-ink">
         {formatMoney(result.expectedPremium, currency)}
       </td>
-      <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-[12.5px] tabular-nums">
+      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-[12.5px] tabular-nums">
         {flagged ? (
-          <span className={cx('font-semibold', variance > 0 ? 'text-red-600' : 'text-amber-600')}>
+          <span className={cx('font-medium', variance > 0 ? 'text-bad' : 'text-warn')}>
             {formatMoney(variance, currency, { signed: true })}
           </span>
         ) : (
-          <span className="text-slate-400">{formatMoney(0, currency)}</span>
+          <span className="text-ink-soft">{formatMoney(0, currency)}</span>
         )}
       </td>
-      <td className="whitespace-nowrap px-4 py-3">
+      <td className="whitespace-nowrap px-4 py-3.5">
         {flagged && result.linkedChangeId ? (
           <Badge
             tone={incidentTone}
@@ -851,12 +857,12 @@ function PolicyRow({
             {result.linkedChangeId}
           </Badge>
         ) : (
-          <span className="text-slate-300" aria-label="No linked change">
+          <span className="text-pill-border" aria-label="No linked change">
             —
           </span>
         )}
       </td>
-      <td className="whitespace-nowrap px-4 py-3 pr-6 text-right">
+      <td className="whitespace-nowrap px-4 py-3.5 pr-6 text-right">
         {flagged ? (
           <button
             type="button"
@@ -865,12 +871,12 @@ function PolicyRow({
               onOpen(policy.id);
             }}
             aria-label={`Open cause chain for Policy ${policy.id}`}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-white text-ink-muted transition-colors hover:border-ink-strong hover:bg-button-dark hover:text-white"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         ) : (
-          <span className="text-[11px] font-medium text-slate-300">Clean</span>
+          <span className="text-[11px] font-medium text-ink-soft">Clean</span>
         )}
       </td>
     </tr>
