@@ -8,7 +8,6 @@ import {
   RATIFIED_SPEC,
   ROUTE_A,
   ROUTE_B,
-  type Currency,
   type IncidentCode,
   type ReplayPolicyResult,
 } from '../engine';
@@ -23,14 +22,12 @@ import { Badge, cx } from './ui';
 
 interface CauseChainDrawerProps {
   result: ReplayPolicyResult | null;
-  currency: Currency;
   onClose: () => void;
   onOpenEvidence: (incident: IncidentCode) => void;
 }
 
 export default function CauseChainDrawer({
   result,
-  currency,
   onClose,
   onOpenEvidence,
 }: CauseChainDrawerProps) {
@@ -145,13 +142,13 @@ export default function CauseChainDrawer({
           <div className="py-4 pl-5 pr-4 sm:pl-6">
             <p className="text-xs font-medium uppercase leading-[18px] tracking-wide text-ink-soft">Charged</p>
             <p className="mt-1.5 font-mono text-[17px] font-medium leading-6 tabular-nums text-ink-strong">
-              {formatMoney(result.policy.chargedPremium, currency)}
+              {formatMoney(result.policy.chargedPremium)}
             </p>
           </div>
           <div className="px-4 py-4">
             <p className="text-xs font-medium uppercase leading-[18px] tracking-wide text-ink-soft">Expected</p>
             <p className="mt-1.5 font-mono text-[17px] font-medium leading-6 tabular-nums text-ink-strong">
-              {formatMoney(result.expectedPremium, currency)}
+              {formatMoney(result.expectedPremium)}
             </p>
           </div>
           <div className="py-4 pl-4 pr-5 sm:pr-6">
@@ -162,7 +159,7 @@ export default function CauseChainDrawer({
                 result.variance > 0 ? 'text-bad' : result.variance < 0 ? 'text-warn' : 'text-ink-muted',
               )}
             >
-              {formatMoney(result.variance, currency, { signed: true })}
+              {formatMoney(result.variance, { signed: true })}
             </p>
           </div>
         </div>
@@ -183,7 +180,7 @@ export default function CauseChainDrawer({
                   label="Tier"
                   value={`${result.policy.tier} · ${RATIFIED_SPEC.tiers[result.policy.tier].label.split('—')[0].trim()}`}
                 />
-                <Fact label="Base premium" value={formatMoney(result.policy.basePremium, currency)} mono />
+                <Fact label="Base premium" value={formatMoney(result.policy.basePremium)} mono />
                 <Fact label="Issue date (UTC)" value={formatIsoDateTime(result.policy.issueDate)} mono />
               </dl>
               <p className="text-xs leading-[18px] text-ink-muted">
@@ -410,7 +407,7 @@ export default function CauseChainDrawer({
               {isCaseA ? (
                 <p className="text-xs leading-[18px] text-ink-muted">
                   Jenkins Build #412 passed on v2.4 because no test asserted the Tier-4 boundary. Nothing pinned
-                  Policy 1042 to its ratified premium of {formatMoney(19600, currency)}, so the superseded draft
+                  Policy 1042 to its ratified premium of {formatMoney(19600)}, so the superseded draft
                   value shipped silently.
                 </p>
               ) : (
@@ -429,7 +426,7 @@ export default function CauseChainDrawer({
                       ? `${regEvidence.failVersion} · defect config (T4 1.15)`
                       : `${regEvidence.failVersion} · live override (adj 0.95)`
                   }
-                  expression={`${formatMoney(regEvidence.failCharged, currency)} != ${formatMoney(regEvidence.expected, currency)}`}
+                  expression={`${formatMoney(regEvidence.failCharged)} != ${formatMoney(regEvidence.expected)}`}
                 />
                 <TestLine
                   pass
@@ -438,13 +435,13 @@ export default function CauseChainDrawer({
                       ? `${regEvidence.passVersion} · hotfix (T4 1.225)`
                       : `${regEvidence.passVersion} · rollback (adj 1.00)`
                   }
-                  expression={`${formatMoney(regEvidence.passCharged, currency)} == ${formatMoney(regEvidence.expected, currency)}`}
+                  expression={`${formatMoney(regEvidence.passCharged)} == ${formatMoney(regEvidence.expected)}`}
                 />
               </div>
               <p className="text-xs leading-[18px] text-ink-muted">
                 {isCaseA
                   ? `Regression test on Policy ${regEvidence.policy}: fails on v2.4, passes on v2.4.3.`
-                  : `Evidence check on Policy ${regEvidence.policy}: all 8 policies were charged ${formatMoney(9500, currency)} against ${formatMoney(10000, currency)} expected; the rollback restores parity.`}
+                  : `Evidence check on Policy ${regEvidence.policy}: all 8 policies were charged ${formatMoney(9500)} against ${formatMoney(10000)} expected; the rollback restores parity.`}
               </p>
             </ChainStep>
           </ol>

@@ -31,13 +31,12 @@ import type {
   RecordVerification,
   SealedEvidenceRecord,
 } from '../evidence';
-import type { Currency, IncidentCode, ReplayResult } from '../engine';
+import type { IncidentCode, ReplayResult } from '../engine';
 import { formatCompactHash, formatIsoDateTime, formatNumber } from '../format';
 import { Badge, Card, cx } from './ui';
 
 interface EvidenceLedgerProps {
   replay: ReplayResult;
-  currency: Currency;
   decisions: DecisionsState;
   decisionLog: DecisionRecord[];
   focusIncident: IncidentCode | null;
@@ -48,7 +47,6 @@ type LedgerStatus = 'sealing' | 'ready' | 'working' | 'error';
 
 export default function EvidenceLedger({
   replay,
-  currency,
   decisions,
   decisionLog,
   focusIncident,
@@ -140,7 +138,6 @@ export default function EvidenceLedger({
       liveEvidence: live,
       sealedEvidence: sealed,
       verification,
-      displayCurrency: currency,
       generatedAt,
     });
     downloadAuditPack(pack);

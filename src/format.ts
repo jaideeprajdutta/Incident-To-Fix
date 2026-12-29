@@ -1,16 +1,10 @@
-import type { Currency } from './engine';
-
-/** USD is the default; INR reuses the exact same numeric values (no FX conversion). */
-export function currencySymbol(currency: Currency): string {
-  return currency === 'USD' ? '$' : '₹';
-}
-
-export function formatMoney(value: number, currency: Currency, options: { signed?: boolean } = {}): string {
+/** All display values are locked to USD ($). */
+export function formatMoney(value: number, options: { signed?: boolean } = {}): string {
   const rounded = Math.round(value);
   const abs = Math.abs(rounded).toLocaleString('en-US');
   const negative = rounded < 0;
   const prefix = negative ? '-' : options.signed && rounded > 0 ? '+' : '';
-  return `${prefix}${currencySymbol(currency)}${abs}`;
+  return `${prefix}$${abs}`;
 }
 
 export function formatNumber(value: number): string {

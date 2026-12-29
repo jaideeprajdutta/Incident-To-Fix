@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { Network, ShieldCheck } from 'lucide-react';
+import { Network } from 'lucide-react';
 import {
   PRODUCTION_CHANGE_LOG,
   RATIFIED_SPEC,
   generateSyntheticPolicies,
   reconcileReplay,
   replayPortfolio,
-  type Currency,
   type IncidentCode,
 } from './engine';
 import {
@@ -32,7 +31,6 @@ const TABS: { id: TabId; label: string; fullLabel: string }[] = [
 ];
 
 export default function App() {
-  const [currency, setCurrency] = useState<Currency>('USD');
   const [tab, setTab] = useState<TabId>('gate');
 
   // Deterministic synthetic book + replay, computed once on the client.
@@ -111,14 +109,8 @@ export default function App() {
       {/* Sticky slim header with centered tab links on desktop and an underline strip beneath on narrow screens */}
       <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/85 backdrop-blur-xl">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] grid-rows-[56px_auto] items-center gap-x-2 px-4 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-rows-[56px] lg:gap-x-8 lg:px-8">
-          <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 sm:gap-2.5">
-            <span
-              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-card bg-primary text-on-primary sm:flex"
-              aria-hidden="true"
-            >
-              <ShieldCheck className="h-[18px] w-[18px]" strokeWidth={1.9} />
-            </span>
-            <h1 className="whitespace-nowrap text-[15px] font-medium leading-6 tracking-[-0.01em] text-ink-strong xs:text-[16px] sm:text-title">
+          <div className="min-w-0">
+            <h1 className="whitespace-nowrap text-[15px] font-bold leading-6 tracking-[-0.01em] text-ink-strong xs:text-[16px] sm:text-title">
               Incident-to-Fix
             </h1>
           </div>
@@ -165,7 +157,6 @@ export default function App() {
           </nav>
 
           <div className="col-start-2 row-start-1 flex items-center justify-end gap-1 sm:gap-2 lg:col-start-3">
-            <CurrencyToggle currency={currency} onChange={setCurrency} />
             <button
               type="button"
               onClick={() => setArchitectureOpen(true)}
@@ -190,7 +181,6 @@ export default function App() {
         >
           <GateSimulator
             policies={policies}
-            currency={currency}
             incBExposure={replay.kpis.incBExposure}
             incBCount={replay.kpis.incBCount}
           />
@@ -204,7 +194,6 @@ export default function App() {
           <PolicyReplay
             replay={replay}
             reconciliation={reconciliation}
-            currency={currency}
             decisions={decisions}
             decisionLog={decisionLog}
             onDecision={handleDecision}
@@ -219,7 +208,6 @@ export default function App() {
         >
           <EvidenceLedger
             replay={replay}
-            currency={currency}
             decisions={decisions}
             decisionLog={decisionLog}
             focusIncident={evidenceFocus}
@@ -241,53 +229,6 @@ export default function App() {
       </footer>
 
       <ArchitectureModal open={architectureOpen} onClose={closeArchitecture} />
-    </div>
-  );
-}
-
-function CurrencyToggle({
-  currency,
-  onChange,
-}: {
-  currency: Currency;
-  onChange: (currency: Currency) => void;
-}) {
-  return (
-    <div
-      className="inline-flex h-8 items-center gap-0.5 rounded-pill border border-black/10 bg-glass/70 p-1 backdrop-blur-md"
-      role="group"
-      aria-label="Display currency — same numeric values, no conversion"
-    >
-      {(['USD', 'INR'] as Currency[]).map((c) => {
-        const active = currency === c;
-        const symbol = c === 'USD' ? '$' : '₹';
-        return (
-          <button
-            key={c}
-            type="button"
-            aria-pressed={active}
-            aria-label={`${c === 'USD' ? 'USD' : 'INR'} — same numeric values, no FX conversion`}
-            onClick={() => onChange(c)}
-            title={
-              c === 'USD'
-                ? 'Display amounts in USD ($)'
-                : 'Display amounts in INR (₹) — same numeric values, no FX conversion'
-            }
-            className={cx(
-              'inline-flex h-6 items-center gap-1 rounded-pill px-2 text-micro font-medium leading-none tabular-nums transition-all sm:px-2.5',
-              active ? 'bg-white/90 text-ink-strong shadow-l1' : 'text-ink-soft hover:text-ink-muted',
-            )}
-          >
-            <span
-              className={cx('text-[13px] leading-none', active ? 'text-ink-strong' : 'text-ink-soft')}
-              aria-hidden="true"
-            >
-              {symbol}
-            </span>
-            <span className={cx('hidden sm:inline', active ? 'text-ink-strong' : 'text-ink-soft')}>{c}</span>
-          </button>
-        );
-      })}
     </div>
   );
 }

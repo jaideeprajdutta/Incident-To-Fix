@@ -16,7 +16,6 @@ import {
   GATE_PRESETS,
   normalizeFactor,
   simulateGate,
-  type Currency,
   type GateSimulation,
   type RawPolicy,
   type RegressionLine,
@@ -30,7 +29,6 @@ import { Card, SectionHeading, cx } from './ui';
 
 interface GateSimulatorProps {
   policies: RawPolicy[];
-  currency: Currency;
   /** Actual Tab 2 INC-B totals, used in the helper note under the INC-B preset verdict. */
   incBExposure: number;
   incBCount: number;
@@ -64,7 +62,6 @@ function trackStyle(percent: number): CSSProperties {
 
 export default function GateSimulator({
   policies,
-  currency,
   incBExposure,
   incBCount,
 }: GateSimulatorProps) {
@@ -337,7 +334,6 @@ export default function GateSimulator({
         <div className="lg:col-span-7">
           <VerdictHero
             sim={sim}
-            currency={currency}
             onReset={resetAll}
             showHelperNote={activePreset === 'inc-b'}
             incBExposure={incBExposure}
@@ -349,7 +345,6 @@ export default function GateSimulator({
       {/* Collapsed-by-default regression details */}
       <RegressionDetails
         sim={sim}
-        currency={currency}
         open={detailsOpen}
         onToggle={() => setDetailsOpen((v) => !v)}
       />
@@ -361,14 +356,12 @@ export default function GateSimulator({
 
 function VerdictHero({
   sim,
-  currency,
   onReset,
   showHelperNote,
   incBExposure,
   incBCount,
 }: {
   sim: GateSimulation;
-  currency: Currency;
   onReset: () => void;
   showHelperNote: boolean;
   incBExposure: number;
@@ -419,7 +412,7 @@ function VerdictHero({
       <div className="mt-8 sm:mt-10">
         <p className="text-xs font-medium uppercase tracking-wide text-white/50">Projected exposure</p>
         <p className="mt-2 font-display text-[48px] font-normal leading-none tracking-[-0.02em] tabular-nums text-white sm:text-[64px]">
-          {formatMoney(sim.projected.exposure, currency)}
+          {formatMoney(sim.projected.exposure)}
         </p>
       </div>
 
@@ -450,7 +443,7 @@ function VerdictHero({
 
       {showHelperNote && (
         <p role="note" className="mt-4 max-w-xl text-xs leading-[18px] text-white/60">
-          {`Illustrative Tier-4 stress test (${formatMoney(sim.baseScale.exposure, currency)}). Tab 2's actual INC-B incident applies 0.95 to the policy adjustment factor (${formatMoney(incBExposure, currency)} across ${incBCount} policies).`}
+          {`Illustrative Tier-4 stress test (${formatMoney(sim.baseScale.exposure)}). Tab 2's actual INC-B incident applies 0.95 to the policy adjustment factor (${formatMoney(incBExposure)} across ${incBCount} policies).`}
         </p>
       )}
     </div>
@@ -459,12 +452,10 @@ function VerdictHero({
 
 function RegressionDetails({
   sim,
-  currency,
   open,
   onToggle,
 }: {
   sim: GateSimulation;
-  currency: Currency;
   open: boolean;
   onToggle: () => void;
 }) {
@@ -508,8 +499,8 @@ function RegressionDetails({
                   Regression test preview — Policy {reg.policyId}
                 </h3>
                 <p className="text-xs tabular-nums text-ink-soft">
-                  {reg.tier} · base {formatMoney(reg.basePremium, currency)} · expected{' '}
-                  {formatMoney(reg.expected, currency)}
+                  {reg.tier} · base {formatMoney(reg.basePremium)} · expected{' '}
+                  {formatMoney(reg.expected)}
                 </p>
               </div>
               <div className="mt-3 divide-y divide-hairline border-y border-hairline">
@@ -532,8 +523,8 @@ function RegressionDetails({
               <p className="mt-3 max-w-3xl text-xs leading-[18px] text-ink-muted">
                 Policy {reg.policyId} must be charged{' '}
                 <span className="font-mono text-ink-strong">
-                  round({formatMoney(reg.basePremium, currency)} × 1.225 × 1.00) ={' '}
-                  {formatMoney(reg.expected, currency)}
+                  round({formatMoney(reg.basePremium)} × 1.225 × 1.00) ={' '}
+                  {formatMoney(reg.expected)}
                 </span>
                 . The defect configuration v2.4 fails ({formatNumber(reg.onV24.charged)} !={' '}
                 {formatNumber(reg.onV24.expected)}); the v2.4.3 hotfix passes (

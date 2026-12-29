@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import type { ReconciliationCheck } from '../engine';
 import type {
-  Currency,
   IncidentCode,
   IncidentSummary,
   ReplayPolicyResult,
@@ -32,7 +31,6 @@ import { Badge, Card, SectionHeading, cx } from './ui';
 interface PolicyReplayProps {
   replay: ReplayResult;
   reconciliation: { passed: boolean; checks: ReconciliationCheck[] };
-  currency: Currency;
   decisions: DecisionsState;
   decisionLog: DecisionRecord[];
   onDecision: (incident: IncidentCode, action: DecisionAction) => void;
@@ -56,7 +54,6 @@ const ACTION_TONE: Record<DecisionAction, string> = {
 export default function PolicyReplay({
   replay,
   reconciliation,
-  currency,
   decisions,
   decisionLog,
   onDecision,
@@ -128,7 +125,7 @@ export default function PolicyReplay({
             />
             <span className="tabular-nums">
               {reconciliation.passed
-                ? `Reconciled · 100 / 45 / 55 · ${formatMoney(kpis.totalExposure, currency)}`
+                ? `Reconciled · 100 / 45 / 55 · ${formatMoney(kpis.totalExposure)}`
                 : 'Reconciliation failed — inspect engine'}
             </span>
           </p>
@@ -152,15 +149,15 @@ export default function PolicyReplay({
           />
           <KpiCell
             label="Total Exposure"
-            value={formatMoney(kpis.totalExposure, currency)}
+            value={formatMoney(kpis.totalExposure)}
             sub="Potential undercharge shortfall (expected − charged)"
-            footnote={`INC-A ${formatMoney(kpis.incAExposure, currency)} + INC-B ${formatMoney(kpis.incBExposure, currency)}`}
+            footnote={`INC-A ${formatMoney(kpis.incAExposure)} + INC-B ${formatMoney(kpis.incBExposure)}`}
           />
           <KpiCell
             label="Clean Policies"
             value={formatNumber(kpis.clean)}
             sub="Zero variance · zero false positives"
-            footnote={`Decoy CHG-2404 cleared at ${formatMoney(0, currency)} · 10 non-Tier-4 controls clean`}
+            footnote={`Decoy CHG-2404 cleared at ${formatMoney(0)} · 10 non-Tier-4 controls clean`}
           />
         </div>
       </Card>
@@ -171,7 +168,6 @@ export default function PolicyReplay({
           <IncidentCard
             key={incident.code}
             incident={incident}
-            currency={currency}
             decision={decisions[incident.code]}
             lastEntry={decisionLog.find((entry) => entry.incident === incident.code)}
             onDecision={onDecision}
@@ -316,7 +312,6 @@ export default function PolicyReplay({
                 <PolicyRow
                   key={r.policy.id}
                   result={r}
-                  currency={currency}
                   selected={selectedPolicyId === r.policy.id}
                   onOpen={openDrawer}
                 />
@@ -368,7 +363,7 @@ export default function PolicyReplay({
                 visibleVariance > 0 ? 'text-bad' : 'text-ink-strong',
               )}
             >
-              {formatMoney(visibleVariance, currency, { signed: visibleVariance > 0 })}
+              {formatMoney(visibleVariance, { signed: visibleVariance > 0 })}
             </span>
           </p>
         </div>
@@ -376,7 +371,6 @@ export default function PolicyReplay({
 
       <CauseChainDrawer
         result={selectedResult}
-        currency={currency}
         onClose={closeDrawer}
         onOpenEvidence={openEvidenceFromDrawer}
       />
@@ -411,13 +405,11 @@ function KpiCell({
 
 function IncidentCard({
   incident,
-  currency,
   decision,
   lastEntry,
   onDecision,
 }: {
   incident: IncidentSummary;
-  currency: Currency;
   decision: DecisionAction | null;
   lastEntry: DecisionRecord | undefined;
   onDecision: (incident: IncidentCode, action: DecisionAction) => void;
@@ -456,7 +448,7 @@ function IncidentCard({
               isCaseA ? 'text-warn' : 'text-bad',
             )}
           >
-            {formatMoney(incident.exposure, currency)}
+            {formatMoney(incident.exposure)}
           </p>
           <p className="mt-2 text-xs leading-[18px] text-ink-muted">shortfall</p>
         </div>
@@ -597,12 +589,10 @@ function Th({
 
 function PolicyRow({
   result,
-  currency,
   selected,
   onOpen,
 }: {
   result: ReplayPolicyResult;
-  currency: Currency;
   selected: boolean;
   onOpen: (id: number) => void;
 }) {
@@ -637,18 +627,18 @@ function PolicyRow({
       </td>
       <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-ink-muted">{policy.tier}</td>
       <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-small tabular-nums text-ink-strong">
-        {formatMoney(policy.chargedPremium, currency)}
+        {formatMoney(policy.chargedPremium)}
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-small tabular-nums text-ink-muted">
-        {formatMoney(result.expectedPremium, currency)}
+        {formatMoney(result.expectedPremium)}
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-small tabular-nums">
         {flagged ? (
           <span className={cx('font-medium', variance > 0 ? 'text-bad' : 'text-warn')}>
-            {formatMoney(variance, currency, { signed: true })}
+            {formatMoney(variance, { signed: true })}
           </span>
         ) : (
-          <span className="text-ink-soft">{formatMoney(0, currency)}</span>
+          <span className="text-ink-soft">{formatMoney(0)}</span>
         )}
       </td>
       <td className="whitespace-nowrap px-4 py-3">

@@ -118,7 +118,7 @@ digest_i = SHA-256(prevHash_i + "\n" + canonicalJSON(record_i))
 - **Simulate 1-Byte Tamper** on EV-002 flips `1.15 → 1.16` in memory and breaks the chain from EV-002 onward. The banner turns red: `INTEGRITY BROKEN — Alteration detected at EV-002`; EV-001 stays verified, EV-002 reports a digest mismatch, and EV-003…EV-010 report a broken chain.
 - **Restore Original Evidence** returns to `LEDGER INTACT — All 10 records verified`.
 - **Download Audit Pack (.json)** exports the 100-policy replay results, human decisions and decision log, change log, and the live SHA-256 evidence chain (including integrity status, sealed and recomputed hashes, and per-record verification).
-- Records are always stored in USD; the currency toggle only changes display formatting in the replay and gate views.
+- All money values are stored in USD and displayed with the `$` symbol; there is no display toggle or FX conversion.
 
 ### Header · Architecture modal
 
@@ -193,7 +193,7 @@ The exact disclaimer appears in the **Tab 2 Case B card** and in the **Tab 3 foo
 
 - **Engine-first**: `src/engine.ts` holds the ratified spec, the 8-change production log (`CHG-2401` … `CHG-2407` plus `CHG-UNAUTH`), policy generation, replay, reconciliation, and the gate simulator. No incident flags are stored on policies or hardcoded in the UI.
 - **Causal attribution**: a non-zero policy links to the last change that wrote the divergent premium factor still live on its issue date. Operational-only changes (e.g. the `CHG-2404` NCR postal remap decoy) attribute zero policies.
-- **Currency toggle (USD $ / INR ₹)**: re-formats the same USD integers with no FX conversion. Evidence records and the downloaded audit pack keep their USD values.
+- Display is locked to USD ($); all numeric values reuse the same values with no FX conversion. Evidence records and the downloaded audit pack keep their USD values.
 - **State survives tab switches**: all three panels stay mounted; only the visible panel is shown, so simulator settings, decisions, tamper state, and ledger seals persist while navigating.
 - **Audit pack is generated live**: the JSON export reflects the current decisions, decision log, and whether the evidence chain is intact or tampered at download time.
 
@@ -218,7 +218,7 @@ Incident-To-Fix/                 # repository root (also holds the original chal
 │  └─ verify.ts                  # reconciliation + gate checks (npm run verify)
 └─ src/
    ├─ main.tsx                   # entry, bundled fonts
-   ├─ App.tsx                    # header, Architecture button, USD/INR toggle, tabs, shared state
+   ├─ App.tsx                    # header, Architecture button, tabs, shared state
    ├─ engine.ts                  # deterministic spec, change log, replay, reconciliation, gate
    ├─ evidence.ts                # EV-001…EV-010, SHA-256 chain, tamper, disclaimer
    ├─ audit.ts                   # audit pack builder, decision notes, JSON download

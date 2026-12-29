@@ -1,4 +1,4 @@
-import type { Currency, IncidentCode, ReplayResult } from './engine';
+import type { IncidentCode, ReplayResult } from './engine';
 import { PRODUCTION_CHANGE_LOG, RATIFIED_SPEC } from './engine';
 import type { ChainVerification, EvidenceRecord, SealedEvidenceRecord } from './evidence';
 import { HASH_ALGORITHM, HASH_INPUT_DESCRIPTION, canonicalJson } from './evidence';
@@ -43,13 +43,12 @@ export interface AuditPackInput {
   liveEvidence: EvidenceRecord[];
   sealedEvidence: SealedEvidenceRecord[];
   verification: ChainVerification;
-  displayCurrency: Currency;
   generatedAt?: string;
 }
 
 /** Builds the downloadable JSON audit pack from the live in-memory state. */
 export function buildAuditPack(input: AuditPackInput): Record<string, unknown> {
-  const { replay, decisions, decisionLog, liveEvidence, sealedEvidence, verification, displayCurrency } = input;
+  const { replay, decisions, decisionLog, liveEvidence, sealedEvidence, verification } = input;
   const generatedAt = input.generatedAt ?? new Date().toISOString();
   const verifyById = new Map(verification.records.map((r) => [r.id, r]));
 
@@ -62,8 +61,6 @@ export function buildAuditPack(input: AuditPackInput): Record<string, unknown> {
     readOnly: true,
     zeroProductionWrites: true,
     generatedClientSide: true,
-    displayCurrency,
-    currencyNote: 'All numeric values are stored in USD and are never converted. INR display reuses the same numeric values.',
     methodology: {
       expectedPremium: 'Math.round(basePremium × approvedTierFactor × approvedAdjFactor)',
       variance: 'expectedPremium − chargedPremium (positive = undercharge shortfall)',

@@ -6,12 +6,10 @@
  *  - No incident flag is ever stored on a policy. Every classification is derived
  *    by re-pricing raw inputs against the ratified spec and attributing any
  *    divergence to the production change that introduced it.
- *  - All money values are integer USD. Display currency (USD / INR) is a UI concern
- *    that reuses the same numeric values.
+ *  - All money values are integer USD; display is locked to USD.
  */
 
 export type Tier = 'T1' | 'T2' | 'T3' | 'T4';
-export type Currency = 'USD' | 'INR';
 export type CaseType = 'A' | 'B';
 export type IncidentCode = 'INC-A' | 'INC-B';
 export type Verdict = 'BLOCKED' | 'ALLOWED';
