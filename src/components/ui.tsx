@@ -7,7 +7,7 @@ export function cx(...values: Array<string | false | null | undefined>): string 
 }
 
 export const badgeTones: Record<Tone, string> = {
-  slate: 'border-pill-border/70 bg-pill-fill/70 text-ink-muted',
+  slate: 'border-pill-border/60 bg-pill-fill/60 text-ink-muted',
   emerald: 'border-good-border bg-good-tint text-good',
   amber: 'border-warn-border bg-warn-tint text-warn',
   red: 'border-bad-border bg-bad-tint text-bad',
@@ -41,7 +41,7 @@ export function Badge({
     <span
       title={title}
       className={cx(
-        'inline-flex min-h-[24px] items-center gap-1.5 whitespace-nowrap rounded-pill border px-2.5 py-0.5 text-micro font-medium',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill border px-2.5 py-1 text-micro font-medium leading-none',
         badgeTones[tone],
         className,
       )}
@@ -65,7 +65,7 @@ export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivEle
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p className={cx('text-[11px] font-medium uppercase leading-4 tracking-normal text-ink-soft', className)}>
+    <p className={cx('text-xs font-medium uppercase tracking-wide text-ink-soft', className)}>
       {children}
     </p>
   );
@@ -83,19 +83,15 @@ export function SectionHeading({
   right?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-8">
-      <div className="max-w-[780px]">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="eyebrow-chip">{eyebrow}</p>
-        </div>
-        <h2 className="mt-4 font-display text-[28px] font-normal leading-[1.4] tracking-[-0.02em] text-ink-strong xs:text-[32px] xs:leading-[1.4] sm:text-heading-harness sm:leading-[54px] md:text-display-harness md:leading-[60px]">
+    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
+      <div className="max-w-3xl">
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h2 className="mt-2 font-display text-[26px] font-normal leading-[1.25] tracking-[-0.02em] text-ink-strong xs:text-[30px] xs:leading-[1.3] sm:text-[32px] sm:leading-[42px]">
           {title}
         </h2>
-        <p className="mt-3 max-w-[680px] text-announcement text-ink-muted sm:text-body">
-          {description}
-        </p>
+        <p className="mt-2.5 max-w-2xl text-announcement text-ink-muted">{description}</p>
       </div>
-      {right && <div className="shrink-0">{right}</div>}
+      {right && <div className="shrink-0 md:pb-1">{right}</div>}
     </div>
   );
 }

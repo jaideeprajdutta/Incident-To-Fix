@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import {
-  CheckCircle2,
+  Check,
+  ChevronDown,
+  Copy,
   Download,
   Link2,
   Loader2,
@@ -19,6 +21,7 @@ import {
   SECURITY_DISCLAIMER,
   TAMPER_TARGET,
   applyOneByteTamper,
+  canonicalJson,
   sealEvidenceChain,
   verifyEvidenceChain,
 } from '../evidence';
@@ -30,7 +33,7 @@ import type {
 } from '../evidence';
 import type { Currency, IncidentCode, ReplayResult } from '../engine';
 import { formatCompactHash, formatIsoDateTime, formatNumber } from '../format';
-import { Badge, Card, SectionHeading, cx } from './ui';
+import { Badge, Card, cx } from './ui';
 
 interface EvidenceLedgerProps {
   replay: ReplayResult;
@@ -58,7 +61,10 @@ export default function EvidenceLedger({
   const [tampered, setTampered] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [downloadedAt, setDownloadedAt] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const downloadTimer = useRef<number | null>(null);
+  const copyTimer = useRef<number | null>(null);
 
   // Seal the pristine ledger once, using real SHA-256 via Web Crypto.
   useEffect(() => {
@@ -87,6 +93,7 @@ export default function EvidenceLedger({
   useEffect(() => {
     return () => {
       if (downloadTimer.current !== null) window.clearTimeout(downloadTimer.current);
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
     };
   }, []);
 
@@ -142,6 +149,28 @@ export default function EvidenceLedger({
     downloadTimer.current = window.setTimeout(() => setDownloadedAt(null), 4000);
   };
 
+  const handleCopy = async (key: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand('copy');
+      } finally {
+        document.body.removeChild(area);
+      }
+    }
+    setCopiedKey(key);
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopiedKey(null), 1600);
+  };
+
   const verifyById = useMemo(() => {
     const map = new Map<string, RecordVerification>();
     for (const r of verification?.records ?? []) map.set(r.id, r);
@@ -151,242 +180,230 @@ export default function EvidenceLedger({
   const ready = status === 'ready' || status === 'working';
   const intact = verification?.intact ?? false;
   const working = status === 'working';
+  const sealing = status === 'sealing';
   const focusEvidenceIds =
     focusIncident !== null
       ? live.filter((r) => r.incident === focusIncident).map((r) => r.id)
       : [];
 
-  return (
-    <div className="animate-fade-up space-y-7 sm:space-y-9">
-      <SectionHeading
-        eyebrow="Tab 03 · Tamper-Proof Evidence Ledger"
-        title="Evidence sealed with a real SHA-256 hash chain."
-        description="Ten forensic artifacts from Jira, Git, ServiceNow, PAS, Jenkins, Kubernetes, CloudTrail and SIEM are sealed in your browser with Web Crypto SHA-256. Each digest folds in the previous hash — alter one byte in memory and every downstream record breaks immediately."
-        right={
-          <div className="flex flex-col items-start gap-2 sm:items-end">
-            <button
-              type="button"
-              onClick={handleDownload}
-              disabled={!ready || !verification}
-              className="btn-dark"
-            >
-              <Download className="h-4 w-4" />
-              Download Audit Pack (.json)
-            </button>
-            <span className="max-w-[300px] text-[11px] leading-4 text-ink-soft sm:text-right" aria-live="polite">
-              {downloadedAt
-                ? 'Audit pack saved — replay, human decisions and SHA-256 chain.'
-                : 'Includes 100-policy replay, decisions and the live hash chain.'}
-            </span>
-          </div>
-        }
-      />
+  const headline = sealing
+    ? 'SEALING EVIDENCE CHAIN — Computing SHA-256 digests…'
+    : intact
+      ? 'LEDGER INTACT — All 10 records verified'
+      : `INTEGRITY BROKEN — Alteration detected at ${verification?.firstBrokenId ?? TAMPER_TARGET.recordId}`;
 
-      {/* Verification banner */}
+  const subline = sealing
+    ? 'crypto.subtle.digest("SHA-256", …) is sealing ten records into a genesis-anchored hash chain in your browser.'
+    : intact
+      ? 'Every recomputed digest matches its sealed digest and every previous-hash link is continuous from genesis to head. Ten forensic records across eight source systems, sealed in your browser with Web Crypto.'
+      : `${formatNumber(verification?.verifiedCount ?? 0)} of ${formatNumber(verification?.total ?? 10)} records still verify. EV-002's recomputed digest no longer matches its sealed digest, so the prev-link for every downstream record (EV-003 → EV-010) is broken.`;
+
+  return (
+    <div className="animate-fade-up space-y-8">
+      {/* Band 1 — slim integrity banner */}
       <div
-        data-tone={status === 'sealing' ? 'neutral' : intact ? 'good' : 'bad'}
-        className="harness-panel surface-dark px-6 py-7 sm:px-8 sm:py-8"
+        data-tone={sealing ? 'neutral' : intact ? 'good' : 'bad'}
+        className="harness-panel surface-dark px-5 py-5 sm:px-6 sm:py-5"
         role="status"
         aria-live="assertive"
       >
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-start gap-4 sm:gap-5">
-            <div
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+          <div className="flex min-w-0 items-start gap-3.5">
+            <span
               className={cx(
-                'flex h-12 w-12 shrink-0 items-center justify-center rounded-panel border border-white/10 bg-white/[0.06] text-white',
-                status !== 'sealing' && !intact && 'animate-pulse-ring',
+                'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-card border border-white/10 bg-white/[0.06] text-white',
+                !sealing && !intact && 'animate-pulse-ring',
               )}
+              aria-hidden="true"
             >
-              {status === 'sealing' ? (
-                <Loader2 className="h-6 w-6 animate-spin" />
+              {sealing ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : intact ? (
-                <ShieldCheck className="h-7 w-7" strokeWidth={1.8} />
+                <ShieldCheck className="h-[18px] w-[18px]" strokeWidth={1.9} />
               ) : (
-                <ShieldAlert className="h-7 w-7" strokeWidth={1.8} />
+                <ShieldAlert className="h-[18px] w-[18px]" strokeWidth={1.9} />
               )}
-            </div>
+            </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-medium uppercase leading-4 text-white/55">
-                Evidence chain verification
-              </p>
-              <h2 className="mt-3 max-w-3xl font-display text-[26px] font-normal leading-[1.25] tracking-[-0.02em] text-white sm:text-[32px] lg:text-[36px] lg:leading-[1.4]">
-                {status === 'sealing'
-                  ? 'SEALING EVIDENCE CHAIN — Computing SHA-256 digests…'
-                  : intact
-                    ? 'LEDGER INTACT — All 10 records verified'
-                    : `INTEGRITY BROKEN — Alteration detected at ${verification?.firstBrokenId ?? TAMPER_TARGET.recordId}`}
+              <h2 className="font-display text-[19px] font-normal leading-[1.3] tracking-[-0.015em] text-white sm:text-[22px]">
+                {headline}
               </h2>
-              <p className="mt-3.5 max-w-2xl text-caption leading-[21px] text-white/70">
-                {status === 'sealing'
-                  ? 'crypto.subtle.digest("SHA-256", …) is sealing ten records into a genesis-anchored hash chain in your browser.'
-                  : intact
-                    ? 'Every recomputed digest matches its sealed digest and every previous-hash link is continuous from genesis to head. Try the 1-byte tamper on EV-002 to see the chain fail.'
-                    : `${formatNumber(verification?.verifiedCount ?? 0)} of ${formatNumber(verification?.total ?? 10)} records still verify. EV-002's recomputed digest no longer matches its sealed digest, so the prev-link for every downstream record (EV-003 → EV-010) is broken. The recomputed chain head differs from the sealed head.`}
+              <p className="mt-1.5 max-w-3xl text-xs leading-[18px] text-white/65 sm:text-small sm:leading-[19.5px]">
+                {subline}
               </p>
             </div>
           </div>
-          {ready && !intact && (
-            <button
-              type="button"
-              onClick={handleRestore}
-              disabled={working}
-              className="btn-white-pill shrink-0 self-start lg:self-center"
+
+          <div className="flex shrink-0 flex-col gap-2 lg:items-end">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleRestore}
+                disabled={!ready || !tampered || working}
+                className={cx(
+                  'shrink-0',
+                  !intact && tampered ? 'btn-white-pill' : 'btn-dark-pill',
+                )}
+              >
+                {working ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                Restore Original
+              </button>
+              <button
+                type="button"
+                onClick={handleDownload}
+                disabled={!ready || !verification}
+                className={cx('shrink-0', !intact && tampered ? 'btn-dark-pill' : 'btn-white-pill')}
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Download Audit Pack
+              </button>
+            </div>
+            <span
+              className="text-[11px] leading-4 text-white/50 lg:text-right"
+              aria-live="polite"
             >
-              {working ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
-              Restore Original Evidence
-            </button>
-          )}
+              {downloadedAt
+                ? 'Audit pack saved — replay, human decisions and SHA-256 chain.'
+                : 'JSON · 100-policy replay, decisions and the live hash chain.'}
+            </span>
+          </div>
         </div>
       </div>
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-panel border border-bad-border bg-bad-tint px-4 py-3.5 text-caption leading-[21px] text-bad">
-          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-card border border-bad-border bg-bad-tint px-4 py-3 text-xs leading-[18px] text-bad"
+        >
+          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Summary strip */}
+      {/* Band 2 — single-surface evidence ledger */}
       <Card className="overflow-hidden">
-        <div className="grid grid-cols-1 gap-px bg-hairline sm:grid-cols-2 lg:grid-cols-4">
-          <SummaryCell
-            label="Hash algorithm"
-            value={<span className="font-mono">SHA-256</span>}
-            sub="Web Crypto API · crypto.subtle.digest"
-          />
-          <SummaryCell
-            label="Records sealed"
-            value={verification ? formatNumber(verification.total) : '—'}
-            sub="EV-001 → EV-010 · 8 source systems"
-          />
-          <SummaryCell
-            label="Records verified"
-            value={
-              <span className={intact ? 'text-good' : 'text-bad'}>
-                {verification ? `${formatNumber(verification.verifiedCount)} / ${formatNumber(verification.total)}` : '—'}
+        {/* Quiet ledger meta bar */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b border-hairline px-4 py-3 sm:px-6">
+          <p className="text-xs font-medium uppercase leading-[18px] tracking-wide text-ink-soft">
+            Sealed evidence records
+            <span className="ml-2 font-mono font-normal normal-case tracking-normal tabular-nums text-ink-soft">
+              EV-001 → EV-010
+            </span>
+          </p>
+          {verification && (
+            <p className="flex items-center gap-1.5 font-mono text-[11px] leading-4 tabular-nums text-ink-soft">
+              <span>chain head</span>
+              <span
+                className={cx('font-medium', intact ? 'text-ink-muted' : 'text-bad')}
+                title={verification.recomputedHeadHash}
+              >
+                {formatCompactHash(verification.recomputedHeadHash, 10, 6)}
               </span>
-            }
-            sub={intact ? 'Digest and prev-link match sealed originals' : 'Digest and prev-link recomputed just now'}
-          />
-          <SummaryCell
-            label="Chain head digest"
-            value={
-              verification ? (
-                <span
-                  className={cx('font-mono text-[14px] leading-none', intact ? 'text-ink-strong' : 'text-bad')}
-                  title={verification.recomputedHeadHash}
-                >
-                  {formatCompactHash(verification.recomputedHeadHash, 10, 8)}
-                </span>
-              ) : (
-                '—'
-              )
-            }
-            sub={
-              verification
-                ? intact
-                  ? 'Matches sealed head · genesis 0000…0000'
-                  : `Sealed head ${formatCompactHash(verification.sealedHeadHash ?? '', 10, 8)} no longer matches`
-                : 'Awaiting verification'
-            }
-          />
+              <span className="text-pill-border" aria-hidden="true">
+                ·
+              </span>
+              <span>SHA-256 · Web Crypto</span>
+            </p>
+          )}
         </div>
+
+        {/* Focus strip (when arriving from a cause chain) */}
+        {focusIncident !== null && (
+          <div
+            className={cx(
+              'flex flex-col gap-2 border-b border-hairline px-4 py-2.5 text-xs leading-[18px] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6',
+              focusIncident === 'INC-A'
+                ? 'bg-warn-tint/60 text-warn'
+                : 'bg-bad-tint/60 text-bad',
+            )}
+          >
+            <span>
+              <span className="font-medium">Highlighting {focusIncident} evidence</span> —{' '}
+              <span className="font-mono font-medium tabular-nums">
+                {focusEvidenceIds[0]} – {focusEvidenceIds[focusEvidenceIds.length - 1]}
+              </span>
+              . All 10 records remain in one continuous hash chain.
+            </span>
+            <button
+              type="button"
+              onClick={onClearFocus}
+              className="shrink-0 self-start font-medium underline decoration-current/30 underline-offset-[3px] transition-colors hover:decoration-current sm:self-auto"
+            >
+              Show all records
+            </button>
+          </div>
+        )}
+
+        {/* Desktop column labels */}
+        {ready && verification && sealed && (
+          <div
+            className="hidden border-b border-hairline bg-canvas/50 px-6 py-2.5 text-xs font-medium uppercase leading-[18px] tracking-wide text-ink-soft lg:grid lg:grid-cols-[68px_150px_minmax(0,1fr)_112px_auto] lg:gap-x-4"
+            aria-hidden="true"
+          >
+            <span>Evidence</span>
+            <span>Source / System</span>
+            <span>Summary</span>
+            <span>Status</span>
+            <span className="w-[86px]">Digest</span>
+          </div>
+        )}
+
+        {!ready || !verification || !sealed ? (
+          <div className="flex items-center gap-3 px-4 py-8 text-caption text-ink-muted sm:px-6">
+            <Loader2 className="h-4 w-4 animate-spin text-ink-soft" aria-hidden="true" />
+            Sealing 10 evidence records with SHA-256…
+          </div>
+        ) : (
+          <ul className="divide-y divide-hairline">
+            {live.map((record, index) => {
+              const sealedRecord = sealed[index];
+              const verify = verifyById.get(record.id);
+              if (!sealedRecord || !verify) return null;
+              const prevRecord = index > 0 ? live[index - 1] : null;
+              const highlighted = focusIncident !== null && record.incident === focusIncident;
+              return (
+                <EvidenceRow
+                  key={record.id}
+                  record={record}
+                  sealed={sealedRecord}
+                  verify={verify}
+                  prevRecordId={prevRecord?.id ?? null}
+                  isTamperTarget={record.id === TAMPER_TARGET.recordId}
+                  tamperedRecord={tampered && record.id === TAMPER_TARGET.recordId}
+                  highlighted={highlighted}
+                  highlightIncident={focusIncident}
+                  expanded={expandedId === record.id}
+                  onToggle={() => setExpandedId((cur) => (cur === record.id ? null : record.id))}
+                  working={working}
+                  onTamper={handleTamper}
+                  onRestore={handleRestore}
+                  copiedKey={copiedKey}
+                  onCopy={handleCopy}
+                />
+              );
+            })}
+          </ul>
+        )}
       </Card>
 
-      {/* Focus notice (when arriving from a cause chain) */}
-      {focusIncident !== null && (
-        <div
-          className={cx(
-            'flex flex-col gap-3 rounded-panel border px-4 py-3.5 text-micro leading-[18px] sm:flex-row sm:items-center sm:justify-between',
-            focusIncident === 'INC-A'
-              ? 'border-warn-border bg-warn-tint text-warn'
-              : 'border-bad-border bg-bad-tint text-bad',
-          )}
-        >
-          <span>
-            <span className="font-medium">Highlighting {focusIncident} evidence</span> —{' '}
-            <span className="font-mono font-medium">
-              {focusEvidenceIds[0]} – {focusEvidenceIds[focusEvidenceIds.length - 1]}
-            </span>
-            . All 10 records remain in one continuous hash chain.
-          </span>
-          <button
-            type="button"
-            onClick={onClearFocus}
-            className="shrink-0 self-start rounded-pill border border-current/20 bg-white/70 px-3.5 py-1.5 text-micro font-medium transition-colors hover:bg-white sm:self-auto"
-          >
-            Show all records
-          </button>
-        </div>
-      )}
-
-      {/* Evidence list header */}
-      <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-[11px] font-medium uppercase leading-4 text-ink-soft">
-            Sealed evidence records
-          </p>
-          <h3 className="mt-1.5 font-display text-download-title font-normal text-ink-strong">
-            EV-001 → EV-010 · hash-chained in browser memory
-          </h3>
-        </div>
-        <code className="w-fit rounded-pill border border-hairline bg-white px-3.5 py-2 font-mono text-[11px] leading-4 text-ink-muted">
-          digest_i = SHA-256(prevHash_i + "\n" + canonicalJSON(record_i))
-        </code>
-      </div>
-
-      {!ready || !verification || !sealed ? (
-        <Card className="flex items-center gap-3 p-6 text-caption text-ink-muted">
-          <Loader2 className="h-4 w-4 animate-spin text-ink-soft" />
-          Sealing 10 evidence records with SHA-256…
-        </Card>
-      ) : (
-        <div className="space-y-4">
-          {live.map((record, index) => {
-            const sealedRecord = sealed[index];
-            const verify = verifyById.get(record.id);
-            if (!sealedRecord || !verify) return null;
-            const highlighted = focusIncident !== null && record.incident === focusIncident;
-            const dimmed = focusIncident !== null && !highlighted;
-            return (
-              <EvidenceCard
-                key={record.id}
-                record={record}
-                sealed={sealedRecord}
-                verify={verify}
-                isTamperTarget={record.id === TAMPER_TARGET.recordId}
-                tamperedRecord={tampered && record.id === TAMPER_TARGET.recordId}
-                highlighted={highlighted}
-                focusIncident={focusIncident}
-                dimmed={dimmed}
-                working={working}
-                onTamper={handleTamper}
-                onRestore={handleRestore}
-              />
-            );
-          })}
-        </div>
-      )}
-
-      {/* Footnote */}
-      <Card className="p-5 sm:p-7">
-        <div className="flex items-start gap-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-hairline bg-canvas text-ink-muted">
-            <Link2 className="h-[18px] w-[18px]" />
-          </span>
-          <div className="min-w-0 text-micro leading-[18px] text-ink-muted">
-            <p className="text-caption font-medium leading-[21px] text-ink-strong">How this ledger is verified</p>
-            <p className="mt-2">
-              On load, each record is sealed once with{' '}
-              <span className="font-mono text-ink-strong">SHA-256</span> over{' '}
-              <span className="font-mono text-ink-strong">prevHash + "\n" + canonicalJSON(record)</span>,
-              starting from a 64-zero genesis digest. Verification recomputes every digest from the live
-              in-memory content and checks every previous-hash link. The tamper simulation edits EV-002
-              in memory only (<span className="font-mono text-ink-strong">1.15 → 1.16</span>, one byte); nothing
-              is written to disk or sent anywhere. Sealed source artifacts are captured verbatim in USD — the
-              currency toggle only changes display formatting in the replay views.
+      {/* Band 3 — quiet verification footer */}
+      <Card className="px-5 py-5 sm:px-6">
+        <div className="flex items-start gap-3">
+          <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-ink-soft" aria-hidden="true" />
+          <div className="min-w-0 max-w-4xl">
+            <p className="text-small font-medium leading-[19.5px] text-ink-strong">
+              How this ledger is verified
             </p>
-            <p className="mt-4 flex items-start gap-2.5 rounded-card border border-hairline bg-canvas/70 px-3.5 py-3 text-micro font-medium leading-[18px] text-ink">
+            <p className="mt-1.5 max-w-4xl text-xs leading-[18px] text-ink-muted">
+              On load, each record is sealed with SHA-256 over prevHash + "\n" + canonicalJSON(record),
+              starting from a 64-zero genesis digest; verification recomputes every digest and
+              previous-hash link from live in-memory content.
+            </p>
+            <p className="mt-3 flex items-start gap-2 border-t border-hairline pt-3 text-xs font-medium leading-[18px] text-ink">
               <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warn" aria-hidden="true" />
               <span>{SECURITY_DISCLAIMER}</span>
             </p>
@@ -399,65 +416,57 @@ export default function EvidenceLedger({
 
 /* -------------------------------------------------------------------------- */
 
-function SummaryCell({
-  label,
-  value,
-  sub,
-}: {
-  label: string;
-  value: ReactNode;
-  sub: string;
-}) {
-  return (
-    <div className="bg-surface px-5 py-5 sm:px-6">
-      <p className="text-[10.5px] font-medium uppercase leading-4 text-ink-soft">{label}</p>
-      <p className="mt-2.5 font-display text-[24px] font-normal leading-none tracking-[-0.01em] text-ink-strong">
-        {value}
-      </p>
-      <p className="mt-3 text-[11px] leading-[17px] text-ink-soft">{sub}</p>
-    </div>
-  );
+type RowStatus = 'verified' | 'mismatch' | 'chain-broken';
+
+function rowStatus(verify: RecordVerification): RowStatus {
+  if (verify.valid) return 'verified';
+  if (!verify.linkIntact) return 'chain-broken';
+  return 'mismatch';
 }
 
-function EvidenceCard({
+function EvidenceRow({
   record,
   sealed,
   verify,
+  prevRecordId,
   isTamperTarget,
   tamperedRecord,
   highlighted,
-  focusIncident,
-  dimmed,
+  highlightIncident,
+  expanded,
+  onToggle,
   working,
   onTamper,
   onRestore,
+  copiedKey,
+  onCopy,
 }: {
   record: EvidenceRecord;
   sealed: SealedEvidenceRecord;
   verify: RecordVerification;
+  prevRecordId: string | null;
   isTamperTarget: boolean;
   tamperedRecord: boolean;
   highlighted: boolean;
-  focusIncident: IncidentCode | null;
-  dimmed: boolean;
+  highlightIncident: IncidentCode | null;
+  expanded: boolean;
+  onToggle: () => void;
   working: boolean;
   onTamper: () => void;
   onRestore: () => void;
+  copiedKey: string | null;
+  onCopy: (key: string, text: string) => void;
 }) {
-  const valid = verify.valid;
-  const incidentTone = record.incident === 'INC-A' ? 'amber' : 'red';
-  const focusRing =
-    focusIncident === 'INC-A'
-      ? 'border-warn-border ring-2 ring-warn-border/70'
-      : 'border-bad-border ring-2 ring-bad-border/70';
-
-  const cardTone = tamperedRecord
-    ? 'border-bad ring-2 ring-bad/25'
-    : !valid
-      ? 'border-bad-border'
-      : highlighted
-        ? focusRing
-        : 'border-hairline';
+  const [jsonOpen, setJsonOpen] = useState(false);
+  const status = rowStatus(verify);
+  const valid = status === 'verified';
+  const statusLabel =
+    status === 'verified' ? 'Verified' : status === 'mismatch' ? 'Digest Mismatch' : 'Chain Broken';
+  const previewSource = verify.recomputedHash || sealed.recordedHash;
+  const jsonPayload = useMemo(
+    () => JSON.stringify(JSON.parse(canonicalJson(record)), null, 2),
+    [record],
+  );
 
   const detailNode: ReactNode = tamperedRecord
     ? (() => {
@@ -475,195 +484,333 @@ function EvidenceCard({
       })()
     : record.detail;
 
+  const onRowKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onToggle();
+    }
+  };
+
+  const stop = (event: { stopPropagation: () => void }) => event.stopPropagation();
+  const highlightBar =
+    highlightIncident === 'INC-A'
+      ? 'bg-warn'
+      : highlightIncident === 'INC-B'
+        ? 'bg-bad'
+        : 'bg-transparent';
+  const highlightTint =
+    highlightIncident === 'INC-A' ? 'bg-warn-tint/35' : 'bg-bad-tint/35';
+
   return (
-    <article
-      id={`evidence-${record.id}`}
-      className={cx(
-        'rounded-panel border bg-surface p-5 transition-all sm:p-6',
-        cardTone,
-        dimmed && 'opacity-50 hover:opacity-100',
-      )}
-    >
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
-          <div
-            className={cx(
-              'flex h-10 shrink-0 items-center justify-center rounded-card border px-3 font-mono text-micro font-medium leading-none',
-              valid
-                ? 'border-hairline bg-canvas text-ink-strong'
-                : 'border-bad bg-bad text-white',
-            )}
+    <li id={`evidence-${record.id}`} className="relative">
+      {/* Row */}
+      <div
+        role="button"
+        tabIndex={0}
+        aria-expanded={expanded}
+        aria-label={`${expanded ? 'Collapse' : 'Expand'} ${record.id} evidence details`}
+        onClick={onToggle}
+        onKeyDown={onRowKeyDown}
+        className={cx(
+          'relative grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 px-4 py-4 transition-colors hover:bg-canvas/70 sm:px-6 lg:grid-cols-[68px_150px_minmax(0,1fr)_112px_auto] lg:items-center lg:gap-x-4 lg:gap-y-0 lg:py-3.5',
+          highlighted && highlightTint,
+        )}
+      >
+        {highlighted && (
+          <span
+            className={cx('absolute inset-y-0 left-0 w-[3px]', highlightBar)}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Evidence ID */}
+        <span className="col-start-1 row-start-1 font-mono text-small font-medium leading-[19.5px] tabular-nums text-ink-strong lg:col-start-1 lg:row-start-1">
+          {record.id}
+        </span>
+
+        {/* One verification status */}
+        <span className="col-start-2 row-start-1 justify-self-end lg:col-start-4 lg:row-start-1 lg:justify-self-start">
+          <Badge tone={valid ? 'emerald' : 'red'} dot>
+            {statusLabel}
+          </Badge>
+        </span>
+
+        {/* Source / System */}
+        <div className="col-span-2 row-start-2 flex flex-wrap items-baseline gap-x-1.5 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:block">
+          <span className="text-small font-medium leading-[19.5px] text-ink-strong">
+            {record.source}
+          </span>
+          <span className="text-[11px] leading-4 text-ink-soft lg:mt-0.5 lg:block lg:truncate">
+            {record.sourceDetail}
+          </span>
+        </div>
+
+        {/* Concise summary */}
+        <div className="col-span-2 row-start-3 min-w-0 lg:col-span-1 lg:col-start-3 lg:row-start-1">
+          <p className="text-small font-medium leading-[19.5px] text-ink-strong">{record.title}</p>
+          <p className="mt-0.5 line-clamp-2 text-xs leading-[18px] text-ink-muted">{detailNode}</p>
+        </div>
+
+        {/* Hash preview + EV-002 action + chevron */}
+        <div
+          className="col-span-2 row-start-4 flex items-center justify-between gap-3 lg:col-span-1 lg:col-start-5 lg:row-start-1 lg:justify-end"
+          onClick={stop}
+          onKeyDown={stop}
+        >
+          <span
+            className="w-[86px] shrink-0 font-mono text-xs leading-[18px] tabular-nums text-ink-soft"
+            title={verify.recomputedHash || sealed.recordedHash}
           >
-            {record.id}
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-              <span className="inline-flex items-center rounded-pill border border-hairline bg-canvas px-2.5 py-1 text-[11px] font-medium leading-4 text-ink-strong">
-                {record.source}
-              </span>
-              <span className="text-micro leading-[18px] text-ink-soft">{record.type}</span>
-              <Badge tone={incidentTone} dot>
-                {record.incident}
-              </Badge>
-            </div>
-            <h3 className="mt-2 text-body-strong font-medium text-ink-strong">{record.title}</h3>
-            <p className="mt-1.5 text-caption leading-[21px] text-ink-muted">{detailNode}</p>
+            {previewSource.slice(0, 8)}…
+          </span>
 
-            {tamperedRecord && (
-              <div className="mt-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-card border border-bad-border bg-bad-tint px-3 py-2 font-mono text-[11.5px] leading-[18px] text-bad">
-                <PencilLine className="h-3.5 w-3.5 shrink-0" />
-                <span className="font-sans font-medium">In-memory edit:</span>
-                <span>tier4Factor</span>
-                <span className="rounded-[4px] bg-white/80 px-1.5 py-0.5 text-ink-soft line-through decoration-bad/60">
-                  {TAMPER_TARGET.from}
-                </span>
-                <span aria-hidden="true">→</span>
-                <span className="rounded-[4px] bg-bad px-1.5 py-0.5 font-medium text-white">
-                  {TAMPER_TARGET.to}
-                </span>
-                <span className="font-sans text-[11px] text-bad">
-                  1 byte changed (5 → 6) · never persisted
-                </span>
-              </div>
-            )}
-
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[11.5px] leading-[18px] text-ink-soft">
-              <span>
-                <span className="text-ink-soft">Source:</span> {record.sourceDetail}
-              </span>
-              <span>
-                <span className="text-ink-soft">Actor:</span>{' '}
-                <span className="font-mono text-ink-muted">{record.actor}</span>
-              </span>
-              <span>
-                <span className="text-ink-soft">Captured:</span>{' '}
-                <span className="font-mono text-ink-muted">{formatIsoDateTime(record.timestamp)}</span>
-              </span>
-              <span>
-                <span className="text-ink-soft">Ref:</span>{' '}
-                <span className="font-mono text-ink-muted">{record.ref}</span>
-              </span>
-              <span>
-                <span className="text-ink-soft">Change:</span>{' '}
-                <span className="font-mono text-ink-muted">{record.changeId}</span>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex shrink-0 flex-wrap items-center gap-2 lg:flex-col lg:items-end">
-          {valid ? (
-            <Badge tone="emerald" dot>
-              Verified
-            </Badge>
-          ) : tamperedRecord ? (
-            <Badge tone="red" dot>
-              Tampered · digest mismatch
-            </Badge>
-          ) : (
-            <Badge tone="red" dot>
-              Chain broken
-            </Badge>
-          )}
-
-          {isTamperTarget && !tamperedRecord && (
-            <button
-              type="button"
-              onClick={onTamper}
-              disabled={working}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-pill border border-warn-border bg-warn-tint px-3.5 py-1.5 text-micro font-medium text-warn transition-colors hover:border-warn hover:bg-[#f7ead6] disabled:cursor-wait disabled:opacity-60"
-            >
-              <PencilLine className="h-3.5 w-3.5" />
-              Simulate 1-Byte Tamper
-            </button>
-          )}
-
-          {isTamperTarget && tamperedRecord && (
-            <button
-              type="button"
-              onClick={onRestore}
-              disabled={working}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-pill border border-bad-border bg-white px-3.5 py-1.5 text-micro font-medium text-bad transition-colors hover:border-bad hover:bg-bad-tint disabled:cursor-wait disabled:opacity-60"
-            >
-              {working ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
-              Restore Original Evidence
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Hash strip */}
-      <div className={cx('code-block mt-5', !valid && '!border-bad-dark/25')}>
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] lg:gap-7">
-          <div className="min-w-0">
-            <p className="font-sans text-[10.5px] font-medium uppercase leading-4 text-white/50">
-              Previous hash <span className="font-normal normal-case text-white/40">(sealed prev-link)</span>
-            </p>
-            <p
-              className="mt-2 break-all font-mono text-[11px] leading-[18px] text-white/65"
-              title={sealed.prevHash}
-            >
-              {sealed.prevHash === GENESIS_HASH
-                ? '00000000…00000000 (genesis)'
-                : formatCompactHash(sealed.prevHash, 16, 12)}
-            </p>
-            <p className="mt-2 flex items-center gap-1.5 font-sans text-[11px] leading-4 text-white/45">
-              <Link2 className="h-3 w-3 shrink-0" />
-              {sealed.prevHash === GENESIS_HASH
-                ? 'Anchored to the genesis digest'
-                : `Points to sealed digest of ${EVIDENCE_RECORDS[EVIDENCE_RECORDS.findIndex((r) => r.id === record.id) - 1]?.id ?? 'previous record'}`}
-            </p>
-          </div>
-
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <p className="font-sans text-[10.5px] font-medium uppercase leading-4 text-white/50">
-                Record digest <span className="font-normal normal-case text-white/40">(sealed at collection)</span>
-              </p>
-              {valid ? (
-                <span className="code-good inline-flex items-center gap-1 font-sans text-[11px] font-medium leading-4">
-                  <CheckCircle2 className="h-3 w-3" />
-                  Recomputed digest matches
-                </span>
+          {isTamperTarget && (
+            <span className="flex shrink-0 items-center gap-1.5">
+              {!tamperedRecord ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onTamper();
+                  }}
+                  disabled={working}
+                  className="btn-outline btn-compact shrink-0 border-warn-border bg-warn-tint text-warn hover:border-warn hover:bg-[#f7ead6] disabled:cursor-wait disabled:opacity-60"
+                >
+                  {working ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  Simulate 1-Byte Tamper
+                </button>
               ) : (
-                <span className="code-bad inline-flex items-center gap-1 font-sans text-[11px] font-medium leading-4">
-                  <TriangleAlert className="h-3 w-3" />
-                  Recomputed digest does not match
-                </span>
+                <>
+                  <button
+                    type="button"
+                    disabled
+                    className="btn-outline btn-compact shrink-0 border-hairline bg-canvas text-bad opacity-70"
+                    aria-label="Record tampered — digest mismatch"
+                  >
+                    <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
+                    Tampered
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRestore();
+                    }}
+                    disabled={working}
+                    className="btn-outline btn-compact shrink-0 border-bad-border text-bad hover:border-bad hover:bg-bad-tint disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {working ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    Restore
+                  </button>
+                </>
               )}
-            </div>
-            <p
-              className={cx(
-                'mt-2 select-all break-all font-mono text-[11px] leading-[18px]',
-                valid
-                  ? 'font-medium text-white/90'
-                  : 'text-white/45 line-through decoration-bad-dark/60',
-              )}
-              title={sealed.recordedHash}
-            >
-              {sealed.recordedHash}
-            </p>
+            </span>
+          )}
 
-            {!valid && verify.recomputedHash !== '' && (
-              <div className="mt-3 rounded-[8px] border border-bad-dark/25 bg-bad/15 px-3.5 py-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-sans text-[10.5px] font-medium uppercase leading-4 text-bad-dark">
-                    Recomputed now
-                  </p>
-                  <span className="font-sans text-[11px] font-medium leading-4 text-bad-dark">
-                    {!verify.linkIntact
-                      ? 'Prev-link broken — chain no longer connects'
-                      : 'Content changed — digest mismatch'}
-                  </span>
-                </div>
-                <p className="mt-2 select-all break-all font-mono text-[11px] font-medium leading-[18px] text-bad-dark">
-                  {verify.recomputedHash}
-                </p>
-              </div>
+          <ChevronDown
+            className={cx(
+              'h-4 w-4 shrink-0 text-ink-soft transition-transform',
+              expanded && 'rotate-180',
+            )}
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+
+      {/* Expanded, borderless subtle-tint detail */}
+      {expanded && (
+        <div className="border-t border-hairline/80 bg-canvas/60 px-4 pb-5 pt-4 sm:px-6">
+          {tamperedRecord && (
+            <p className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-[18px] text-bad">
+              <PencilLine className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="font-medium">In-memory edit:</span>
+              <span className="font-mono">tier4Factor</span>
+              <span className="font-mono line-through opacity-70">{TAMPER_TARGET.from}</span>
+              <span aria-hidden="true">→</span>
+              <span className="font-mono font-medium">{TAMPER_TARGET.to}</span>
+              <span className="text-ink-muted">· 1 byte changed (5 → 6) · never persisted</span>
+            </p>
+          )}
+
+          <p className="max-w-4xl text-xs leading-[19.5px] text-ink-muted">{detailNode}</p>
+
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[11.5px] leading-[18px] text-ink-soft">
+            <span>
+              Source: <span className="text-ink-muted">{record.sourceDetail}</span>
+            </span>
+            <span>
+              Actor: <span className="font-mono text-ink-muted">{record.actor}</span>
+            </span>
+            <span>
+              Captured:{' '}
+              <span className="font-mono tabular-nums text-ink-muted">
+                {formatIsoDateTime(record.timestamp)}
+              </span>
+            </span>
+            <span>
+              Ref: <span className="font-mono text-ink-muted">{record.ref}</span>
+            </span>
+            <span>
+              Change: <span className="font-mono tabular-nums text-ink-muted">{record.changeId}</span>
+            </span>
+            <span>
+              Incident:{' '}
+              <span
+                className={cx(
+                  'font-mono font-medium',
+                  record.incident === 'INC-A' ? 'text-warn' : 'text-bad',
+                )}
+              >
+                {record.incident}
+              </span>
+            </span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-4 border-t border-hairline pt-4 md:grid-cols-2">
+            <DigestBlock
+              label="Record digest · sealed at collection"
+              hash={sealed.recordedHash}
+              copyKey={`${record.id}-recorded`}
+              copyLabel={`Copy sealed digest for ${record.id}`}
+              copied={copiedKey === `${record.id}-recorded`}
+              onCopy={onCopy}
+              tone={status === 'mismatch' ? 'bad' : 'default'}
+              note={
+                status === 'mismatch'
+                  ? 'Recomputed digest differs from this sealed digest.'
+                  : undefined
+              }
+            />
+            <DigestBlock
+              label="Previous hash · sealed prev-link"
+              hash={sealed.prevHash}
+              copyKey={`${record.id}-prev`}
+              copyLabel={`Copy previous hash for ${record.id}`}
+              copied={copiedKey === `${record.id}-prev`}
+              onCopy={onCopy}
+              note={
+                sealed.prevHash === GENESIS_HASH
+                  ? 'Anchored to the 64-zero genesis digest.'
+                  : `Points to the sealed digest of ${prevRecordId ?? 'the previous record'}.`
+              }
+            />
+          </div>
+
+          {!valid && (
+            <div className="mt-4 border-t border-hairline pt-4">
+              <DigestBlock
+                label="Recomputed digest · live in memory"
+                hash={verify.recomputedHash || '—'}
+                copyKey={`${record.id}-recomputed`}
+                copyLabel={`Copy recomputed digest for ${record.id}`}
+                copied={copiedKey === `${record.id}-recomputed`}
+                onCopy={onCopy}
+                tone="bad"
+                note={
+                  !verify.linkIntact
+                    ? 'Previous-hash link broken — the chain no longer connects from EV-002 forward.'
+                    : 'Content changed — digest does not match the sealed record.'
+                }
+              />
+            </div>
+          )}
+
+          <div className="mt-4 border-t border-hairline pt-3">
+            <button
+              type="button"
+              onClick={() => setJsonOpen((v) => !v)}
+              aria-expanded={jsonOpen}
+              aria-controls={`evidence-json-${record.id}`}
+              className="inline-flex items-center gap-1.5 text-xs font-medium leading-[18px] text-ink-muted transition-colors hover:text-ink-strong"
+            >
+              <ChevronDown
+                className={cx('h-3.5 w-3.5 transition-transform', jsonOpen && 'rotate-180')}
+                aria-hidden="true"
+              />
+              Record JSON payload
+              <span className="font-mono font-normal tabular-nums text-ink-soft">({record.id})</span>
+            </button>
+            {jsonOpen && (
+              <pre
+                id={`evidence-json-${record.id}`}
+                className="nice-scroll mt-2.5 max-h-[280px] overflow-auto rounded-card bg-hairline/45 p-3.5 font-mono text-[11.5px] leading-[18px] text-ink"
+              >
+                {jsonPayload}
+              </pre>
             )}
           </div>
         </div>
+      )}
+    </li>
+  );
+}
+
+function DigestBlock({
+  label,
+  hash,
+  copyKey,
+  copyLabel,
+  copied,
+  onCopy,
+  tone = 'default',
+  note,
+}: {
+  label: string;
+  hash: string;
+  copyKey: string;
+  copyLabel: string;
+  copied: boolean;
+  onCopy: (key: string, text: string) => void;
+  tone?: 'default' | 'bad';
+  note?: string;
+}) {
+  return (
+    <div className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="text-[11px] font-medium uppercase leading-4 tracking-wide text-ink-soft">
+          {label}
+        </p>
+        <button
+          type="button"
+          onClick={() => onCopy(copyKey, hash)}
+          aria-label={copyLabel}
+          className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium leading-4 text-ink-muted transition-colors hover:text-ink-strong"
+        >
+          {copied ? (
+            <Check className="h-3 w-3 text-good" aria-hidden="true" />
+          ) : (
+            <Copy className="h-3 w-3" aria-hidden="true" />
+          )}
+          {copied ? 'Copied' : 'Copy'}
+        </button>
       </div>
-    </article>
+      <p
+        className={cx(
+          'mt-1.5 select-all break-all font-mono text-[11.5px] leading-[18px]',
+          tone === 'bad' ? 'font-medium text-bad' : 'text-ink-strong',
+        )}
+      >
+        {hash}
+      </p>
+      {note && (
+        <p
+          className={cx(
+            'mt-1 text-[11px] leading-4',
+            tone === 'bad' ? 'font-medium text-bad' : 'text-ink-soft',
+          )}
+        >
+          {note}
+        </p>
+      )}
+    </div>
   );
 }
