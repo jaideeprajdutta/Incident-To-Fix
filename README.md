@@ -2,7 +2,7 @@
 
 > AI parses documents. Deterministic code verifies every dollar. Humans approve every action.
 
-**Live demo:** [incident-to-fix.vercel.app](https://incident-to-fix.vercel.app) · **Repository:** [jaideeprajdutta/insurance](https://github.com/jaideeprajdutta/insurance) · **Blueprint:** [architecture.png](https://incident-to-fix.vercel.app/architecture.png)
+**Live demo:** [incident-to-fix.vercel.app](https://incident-to-fix.vercel.app) · **Repository:** [jaideeprajdutta/Incident-To-Fix](https://github.com/jaideeprajdutta/Incident-To-Fix) · **Blueprint:** [architecture.png](https://incident-to-fix.vercel.app/architecture.png)
 
 A 100% client-side single-page app (Vite + React + TypeScript + Tailwind CSS v4). No backend, no login, no external API, CDN, or font calls — everything is bundled locally and every number is computed in the browser from a synthetic, read-only dataset.
 
@@ -172,7 +172,7 @@ The production app is deployed on Vercel at **<https://incident-to-fix.vercel.ap
 npx vercel --prod --yes
 ```
 
-The Vercel project `incident-to-fix` is connected to the GitHub repository [`jaideeprajdutta/insurance`](https://github.com/jaideeprajdutta/insurance). Because the app is a static SPA with a single route, no rewrites are required; `/architecture.png` is served from `public/`.
+The Vercel project `incident-to-fix` is connected to the GitHub repository [`jaideeprajdutta/Incident-To-Fix`](https://github.com/jaideeprajdutta/Incident-To-Fix). Because the app is a static SPA with a single route, no rewrites are required; `/architecture.png` is served from `public/`.
 
 ---
 
@@ -202,7 +202,7 @@ The exact disclaimer appears in the **Tab 2 Case B card** and in the **Tab 3 foo
 ## Project structure
 
 ```text
-insurance/                       # repository root (also holds the original challenge docs + LICENSE)
+Incident-To-Fix/                 # repository root (also holds the original challenge docs + LICENSE)
 ├─ index.html
 ├─ .gitignore
 ├─ README.md
